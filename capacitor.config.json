@@ -1,0 +1,8 @@
+{
+  "appId": "com.ezanvakti.turkiye",
+  "appName": "Ezan Vakti",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}

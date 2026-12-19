@@ -1,0 +1,42 @@
+====================================================
+EZAN VAKTİ & KIBLE - GERÇEK APK OLUŞTURMA REHBERİ
+====================================================
+
+Bu ZIP paketi, 81 il namaz vakitleri, 15/30/45 dk öncesi uyarılar,
+mini Kabe'li pusula ve AR Kamera Kıble Bulucu içeren tam hazır
+Capacitor + PWA Android projesidir.
+
+----------------------------------------------------
+YÖNTEM 1: HİÇ PROGRAM KURMADAN 3 DAKİKADA APK (EN KOLAY)
+----------------------------------------------------
+Bilgisayarınıza Android Studio kurmanıza gerek yok!
+1. GitHub.com'da yeni (boş) bir repo oluşturun (örn: ezan-vakti).
+2. Bu ZIP içindeki TÜM dosya ve klasörleri (özellikle .github klasörü dahil)
+   o repoya yükleyin.
+3. Üstteki "Actions" sekmesine tıklayın.
+4. "Android APK Olustur" işleminin bitmesini (~2-3 dk) bekleyin.
+5. Yeşil tik çıkınca içine girip en alttaki "EzanVakti-APK" dosyasına
+   tıklayarak gerçek .apk dosyanızı indirin ve telefonunuza kurun!
+
+(Bu yöntem kamera, GPS, pusula ve bildirim izinlerini AndroidManifest.xml
+içine otomatik olarak ekler.)
+
+----------------------------------------------------
+YÖNTEM 2: BİLGİSAYARDA DERLEME (Android Studio / Node.js varsa)
+----------------------------------------------------
+Klasör içinde terminal açıp şu 3 komutu çalıştırın:
+  npm install
+  npx cap add android
+  npx cap open android
+
+Android Studio açıldığında üst menüden:
+  Build > Build Bundle(s) / APK(s) > Build APK(s)
+seçeneğine tıklayın. APK dosyanız hazır olacaktır.
+
+----------------------------------------------------
+YÖNTEM 3: ANINDA TELEFONA KURULUM (Firebase / Netlify)
+----------------------------------------------------
+"www" klasörünü Firebase Hosting veya Netlify Drop (app.netlify.com/drop)
+üzerine sürükleyip bırakın. Verilen HTTPS linkini telefonunuzda Chrome ile
+açın -> Sağ üst 3 nokta -> "Ana ekrana ekle / Uygulamayı yükle".
+HTTPS üzerinden açıldığı için pusula, GPS ve AR kamera anında çalışır!
