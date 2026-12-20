@@ -8,6 +8,9 @@
   <link rel="icon" type="image/png" href="icon-192.png" />
   <title>Ezan Vakti & Kıble</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #041d16;
@@ -37,10 +40,17 @@
       display: flex; flex-direction: column;
       max-width: 520px; margin: 0 auto;
       min-height: 100vh; position: relative;
-      padding-bottom: 76px;
+      padding-bottom: 72px;
+    }
+    .arabic-nesih {
+      font-family: "Scheherazade New", "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
+      direction: rtl;
+      text-align: center;
+      line-height: 2.05;
+      font-feature-settings: "liga" 1, "calt" 1;
     }
     header {
-      padding: 14px 16px;
+      padding: 10px 14px;
       background: linear-gradient(180deg, #064e3b 0%, var(--bg) 100%);
       position: sticky; top: 0; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
@@ -48,212 +58,254 @@
     }
     body.amoled header { background: #000000; }
     .city-trigger {
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); padding: 8px 14px; border-radius: 999px;
-      font-size: 15px; font-weight: 800; cursor: pointer;
+      color: var(--text); padding: 6px 12px; border-radius: 999px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
     }
+    .header-right { display: flex; align-items: center; gap: 6px; }
     .badge {
-      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; padding: 4px 9px; border-radius: 999px;
       background: var(--gold-dim); color: var(--gold); font-weight: 700;
     }
+    .dua-chip {
+      font-size: 11px; padding: 4px 9px; border-radius: 999px;
+      background: rgba(16,185,129,0.16); color: #6ee7b7;
+      border: 1px solid rgba(16,185,129,0.3); font-weight: 700; cursor: pointer;
+    }
 
-    main { flex: 1; padding: 12px 16px 20px; }
+    main { flex: 1; padding: 10px 12px 14px; }
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     .hero-card {
       background: linear-gradient(135deg, #065f46 0%, #064e3b 60%, #022c22 100%);
       border: 1px solid rgba(251, 191, 36, 0.28);
-      border-radius: 20px; padding: 18px; text-align: center;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.35);
-      margin-bottom: 14px;
+      border-radius: 18px; padding: 14px; text-align: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+      margin-bottom: 10px;
     }
     body.amoled .hero-card { background: #0b1613; }
-    .hero-sub { font-size: 13px; color: #a7f3d0; font-weight: 600; }
-    .hero-next { font-size: 22px; font-weight: 800; color: var(--gold); margin: 4px 0; }
+    .hero-sub { font-size: 12px; color: #a7f3d0; font-weight: 600; }
+    .hero-next { font-size: 20px; font-weight: 800; color: var(--gold); margin: 3px 0; }
     .countdown {
-      font-size: 40px; font-weight: 900; letter-spacing: 2px;
-      font-variant-numeric: tabular-nums; margin: 6px 0;
+      font-size: 36px; font-weight: 900; letter-spacing: 2px;
+      font-variant-numeric: tabular-nums; margin: 4px 0;
     }
     .hero-date { font-size: 12px; color: #cbd5e1; }
 
-    .prayer-list { display: flex; flex-direction: column; gap: 8px; }
+    .prayer-list { display: flex; flex-direction: column; gap: 7px; }
     .prayer-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 16px; border-radius: 14px;
+      padding: 12px 14px; border-radius: 13px;
       background: var(--surface); border: 1px solid var(--border);
     }
-    .prayer-item.current {
-      background: var(--surface-light);
-      border-color: var(--gold);
-    }
-    .prayer-name { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .prayer-time { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
+    .prayer-item.current { background: var(--surface-light); border-color: var(--gold); }
+    .prayer-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .prayer-time { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
     .prayer-item.current .prayer-name::after {
-      content: "SIRADAKİ"; font-size: 10px; background: var(--gold); color: #022c22;
+      content: "SIRADAKİ"; font-size: 9px; background: var(--gold); color: #022c22;
       padding: 2px 6px; border-radius: 6px; font-weight: 800;
     }
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 15px; margin-bottom: 12px;
+      border-radius: 15px; padding: 12px; margin-bottom: 10px;
     }
-    .card h3 { margin: 0 0 10px; font-size: 16px; color: var(--gold); }
+    .card h3 { margin: 0 0 8px; font-size: 15px; color: var(--gold); }
     .row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--border); gap: 10px;
     }
     .row:last-child { border-bottom: none; }
 
-    .switch { position: relative; width: 46px; height: 26px; display: inline-block; flex-shrink: 0; }
+    .switch { position: relative; width: 44px; height: 24px; display: inline-block; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; inset: 0; background: #1e293b; border-radius: 999px; cursor: pointer; transition: 0.2s; }
-    .slider::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
+    .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
     .switch input:checked + .slider { background: var(--primary); }
     .switch input:checked + .slider::before { transform: translateX(20px); }
 
     .btn {
-      width: 100%; padding: 11px 14px; border-radius: 12px; border: none;
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: none;
       font-size: 13px; font-weight: 700; cursor: pointer;
       background: var(--primary); color: #022c22;
     }
     .btn-gold { background: var(--gold); color: #022c22; }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
 
-    /* Per-Prayer Alert Matrix */
-    .alert-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+    /* COMPACT SINGLE-SCREEN ALERTS */
+    .alert-table { display: flex; flex-direction: column; gap: 6px; }
+    .alert-row-compact {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 11px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid var(--border);
     }
-    .alert-card-head {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
-      font-weight: 800; font-size: 15px;
+    .alert-row-label {
+      font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; gap: 5px;
+      white-space: nowrap;
     }
-    .pill-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .pill-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .pill-btn {
-      padding: 7px 4px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(0,0,0,0.22); color: var(--muted);
+      padding: 7px 2px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); color: var(--muted);
       font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
+      line-height: 1.1;
     }
-    .pill-btn.on {
-      background: var(--primary); color: #022c22; border-color: var(--primary);
+    .pill-btn.on { background: var(--primary); color: #022c22; border-color: var(--primary); }
+    .pill-btn.exact.on { background: var(--gold); color: #022c22; border-color: var(--gold); }
+
+    /* Compact Ezan Duasi Strip */
+    .ezan-dua-box {
+      margin-top: 8px; padding: 9px 10px; border-radius: 12px;
+      background: rgba(251, 191, 36, 0.07);
+      border: 1px solid rgba(251, 191, 36, 0.25);
     }
-    .pill-btn.exact.on {
-      background: var(--gold); color: #022c22; border-color: var(--gold);
+    .ezan-dua-title {
+      font-size: 11px; font-weight: 800; color: var(--gold);
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;
+    }
+    .ezan-dua-ar {
+      font-size: 18px; color: #fef3c7; line-height: 1.85;
     }
 
     /* Qibla Styles */
-    .qibla-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .qibla-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .qibla-modes button {
-      padding: 9px 4px; border-radius: 12px; border: 1px solid var(--border);
+      padding: 8px 4px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
     }
     .qibla-modes button.active { background: var(--gold); color: #022c22; border-color: var(--gold); }
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; padding: 5px 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.06); margin-bottom: 10px;
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); margin-bottom: 8px;
     }
-    .compass-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0; }
+    .compass-wrap { display: flex; flex-direction: column; align-items: center; padding: 6px 0; }
     .compass-box {
-      width: 260px; height: 260px; position: relative;
+      width: 245px; height: 245px; position: relative;
       border-radius: 50%; border: 4px solid rgba(251,191,36,0.35);
       background: radial-gradient(circle, #0b3b2e 0%, #031913 100%);
       transition: border-color 0.25s, box-shadow 0.25s;
     }
-    .compass-box.aligned { border-color: #10b981; box-shadow: 0 0 30px rgba(16, 185, 129, 0.55); }
+    .compass-box.aligned { border-color: #10b981; box-shadow: 0 0 28px rgba(16, 185, 129, 0.55); }
     .phone-pointer {
-      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-      width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
-      border-bottom: 16px solid var(--gold); z-index: 5;
+      position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent;
+      border-bottom: 15px solid var(--gold); z-index: 5;
     }
     .dial { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
-    .cardinal { position: absolute; font-weight: 800; font-size: 15px; color: #cbd5e1; }
-    .c-n { top: 10px; left: 50%; transform: translateX(-50%); color: #ef4444; }
-    .c-s { bottom: 10px; left: 50%; transform: translateX(-50%); }
-    .c-e { right: 14px; top: 50%; transform: translateY(-50%); }
-    .c-w { left: 14px; top: 50%; transform: translateY(-50%); }
+    .cardinal { position: absolute; font-weight: 800; font-size: 14px; color: #cbd5e1; }
+    .c-n { top: 9px; left: 50%; transform: translateX(-50%); color: #ef4444; }
+    .c-s { bottom: 9px; left: 50%; transform: translateX(-50%); }
+    .c-e { right: 12px; top: 50%; transform: translateY(-50%); }
+    .c-w { left: 12px; top: 50%; transform: translateY(-50%); }
     .qibla-needle-wrap { position: absolute; inset: 0; }
     .qibla-needle {
-      position: absolute; left: 50%; top: 28px; bottom: 50%; width: 4px;
+      position: absolute; left: 50%; top: 26px; bottom: 50%; width: 4px;
       transform: translateX(-50%);
       background: linear-gradient(180deg, var(--gold) 0%, rgba(251,191,36,0.2) 100%);
       border-radius: 4px;
     }
-    .kaaba-tip { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 32px; height: 32px; }
+    .kaaba-tip { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; }
     .compass-center {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-      width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: 2px solid #022c22; z-index: 4;
+      width: 13px; height: 13px; border-radius: 50%; background: var(--gold); border: 2px solid #022c22; z-index: 4;
     }
     .ar-stage {
-      position: relative; width: 100%; height: 320px; border-radius: 16px; overflow: hidden;
+      position: relative; width: 100%; height: 290px; border-radius: 15px; overflow: hidden;
       background: #020617; border: 2px solid var(--border);
     }
     .ar-stage.aligned { border-color: #10b981; }
     video#arVideo { width: 100%; height: 100%; object-fit: cover; }
     .ar-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
-    .ar-crosshair { width: 110px; height: 110px; border: 2px dashed rgba(255,255,255,0.45); border-radius: 18px; }
+    .ar-crosshair { width: 104px; height: 104px; border: 2px dashed rgba(255,255,255,0.45); border-radius: 16px; }
     .ar-kaaba { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); transition: opacity 0.15s; }
     .ar-guide {
-      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(2, 44, 34, 0.88); padding: 7px 14px; border-radius: 999px;
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(2, 44, 34, 0.88); padding: 6px 13px; border-radius: 999px;
       font-size: 12px; font-weight: 800; border: 1px solid rgba(251,191,36,0.4); white-space: nowrap;
     }
-    #qiblaMap { width: 100%; height: 320px; border-radius: 14px; border: 1px solid var(--border); z-index: 1; }
+    #qiblaMap { width: 100%; height: 290px; border-radius: 13px; border: 1px solid var(--border); z-index: 1; }
+    .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .info-box { background: rgba(0,0,0,0.22); border-radius: 10px; padding: 6px 4px; text-align: center; }
+    .info-box small { display: block; color: var(--muted); font-size: 10px; }
+    .info-box strong { font-size: 13px; color: var(--gold); }
 
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .info-box { background: rgba(0,0,0,0.22); border-radius: 12px; padding: 8px; text-align: center; }
-    .info-box small { display: block; color: var(--muted); font-size: 11px; }
-    .info-box strong { font-size: 15px; color: var(--gold); }
-
-    /* Zikirmatik */
+    /* Zikirmatik & Esmaul Husna */
+    .zikir-header-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+    .zikir-active-box {
+      background: rgba(0,0,0,0.22); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-bottom: 10px; text-align: center;
+    }
+    .zikir-ar { font-size: 28px; color: var(--gold); line-height: 1.5; }
+    .zikir-tr { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .zikir-meaning { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .zikir-circle {
-      width: 210px; height: 210px; border-radius: 50%; margin: 16px auto;
+      width: 185px; height: 185px; border-radius: 50%; margin: 10px auto;
       background: radial-gradient(circle, #065f46 0%, #022c22 100%);
       border: 4px solid var(--gold); display: flex; flex-direction: column;
       align-items: center; justify-content: center; cursor: pointer;
-      user-select: none; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      user-select: none; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
-    .zikir-circle:active { transform: scale(0.96); }
-    .zikir-count { font-size: 54px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .zikir-circle:active { transform: scale(0.95); }
+    .zikir-count { font-size: 48px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1; }
+    .zikir-target { font-size: 12px; color: #a7f3d0; margin-top: 4px; font-weight: 700; }
+    .custom-zikir-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .text-input {
+      flex: 1; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13px; outline: none;
+    }
 
-    /* City Modal */
+    /* Modals */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100;
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-bg.open { display: flex; }
     .modal-box {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; width: 100%; max-width: 420px; max-height: 80vh;
-      display: flex; flex-direction: column; padding: 16px;
+      border-radius: 18px; width: 100%; max-width: 440px; max-height: 82vh;
+      display: flex; flex-direction: column; padding: 14px;
     }
     .modal-search {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
+      width: 100%; padding: 9px 11px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-size: 15px; margin-bottom: 10px; outline: none;
+      font-size: 14px; margin-bottom: 8px; outline: none;
     }
-    .city-scroll { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px; }
-    .city-opt {
-      padding: 11px 12px; border-radius: 10px; background: rgba(255,255,255,0.04);
+    .scroll-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .list-opt {
+      padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.04);
       border: 1px solid transparent; color: var(--text); text-align: left;
-      font-size: 14px; font-weight: 600; cursor: pointer;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .city-opt.active { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); }
+    .list-opt.active { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); }
+    .esma-badge {
+      background: var(--gold-dim); color: var(--gold); padding: 3px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
 
     .toast {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       background: #065f46; color: #fff; border: 1px solid var(--gold);
-      padding: 11px 16px; border-radius: 14px; font-size: 13px; font-weight: 700;
+      padding: 10px 14px; border-radius: 14px; font-size: 13px; font-weight: 700;
       z-index: 999; display: none; max-width: 92%; text-align: center;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.55);
     }
 
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 520px; height: 66px;
+      width: 100%; max-width: 520px; height: 64px;
       background: #031a14; border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr);
       z-index: 30; padding-bottom: env(safe-area-inset-bottom);
@@ -262,34 +314,68 @@
     .nav-btn {
       background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer;
+      gap: 2px; font-size: 10px; font-weight: 700; cursor: pointer;
     }
     .nav-btn.active { color: var(--gold); }
-    .nav-icon { font-size: 19px; line-height: 1; }
+    .nav-icon { font-size: 18px; line-height: 1; }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- City Selection Modal -->
+  <!-- City Modal -->
   <div id="cityModal" class="modal-bg" onclick="if(event.target===this) closeCityModal()">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="color:var(--gold);font-size:16px;">📍 İl Seçiniz (81 İl)</strong>
-        <button onclick="closeCityModal()" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--gold);font-size:15px;">📍 İl Seçiniz (81 İl)</strong>
+        <button onclick="closeCityModal()" style="background:none;border:none;color:var(--text);font-size:19px;cursor:pointer;">✕</button>
       </div>
       <input type="text" id="citySearch" class="modal-search" placeholder="İl adı veya plaka ara..." oninput="filterCities()" />
-      <div id="cityListScroll" class="city-scroll"></div>
+      <div id="cityListScroll" class="scroll-list"></div>
+    </div>
+  </div>
+
+  <!-- Esmaul Husna Modal -->
+  <div id="esmaModal" class="modal-bg" onclick="if(event.target===this) closeEsmaModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--gold);font-size:15px;">✨ Esmâü'l-Hüsnâ (99 İsim & Zikir Sayısı)</strong>
+        <button onclick="closeEsmaModal()" style="background:none;border:none;color:var(--text);font-size:19px;cursor:pointer;">✕</button>
+      </div>
+      <input type="text" id="esmaSearch" class="modal-search" placeholder="İsim ara (örn: Latif, Rezzak, Şafi)..." oninput="filterEsma()" />
+      <div id="esmaListScroll" class="scroll-list"></div>
+    </div>
+  </div>
+
+  <!-- Ezan Duasi Modal -->
+  <div id="duaModal" class="modal-bg" onclick="if(event.target===this) closeDuaModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--gold);font-size:15px;">🤲 Ezan Duası (Nesih Hat)</strong>
+        <button onclick="closeDuaModal()" style="background:none;border:none;color:var(--text);font-size:19px;cursor:pointer;">✕</button>
+      </div>
+      <div class="arabic-nesih" style="font-size:24px;color:#fef3c7;padding:10px 4px;">
+        اَللّٰهُمَّ رَبَّ هٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ
+      </div>
+      <div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
+        <b>Okunuşu:</b> Allâhümme Rabbe hâzihi'd-da'veti't-tâmmeti ve's-salâti'l-kâimeh, âti Muhammeden'il-vesîlete ve'l-fazîlete ve'b'ashü makâmen mahmûden'illezî va'adteh.
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.45;margin-top:6px;">
+        <b>Anlamı:</b> Ey şu eksiksiz davetin ve kılınacak namazın Rabbi olan Allah'ım! Muhammed'e vesileyi ve fazileti ver. Onu, kendisine vaat ettiğin Makam-ı Mahmud'a ulaştır.
+      </div>
     </div>
   </div>
 
   <header>
     <button class="city-trigger" onclick="openCityModal()">
       <span>📍</span>
-      <span id="headerCityName">Mardin</span>
-      <span style="font-size:11px;opacity:0.7;">▼</span>
+      <span id="headerCityName">Siirt</span>
+      <span style="font-size:10px;opacity:0.7;">▼</span>
     </button>
-    <span id="sourceBadge" class="badge">Diyanet</span>
+    <div class="header-right">
+      <button class="dua-chip" onclick="openDuaModal()">🤲 Ezan Duası</button>
+      <span id="sourceBadge" class="badge">Diyanet</span>
+    </div>
   </header>
 
   <main>
@@ -314,7 +400,7 @@
         </div>
 
         <div style="text-align:center;">
-          <div id="sensorStatus" class="status-pill">🟡 Sensör bekleniyor</div>
+          <div id="sensorStatus" class="status-pill">🟡 Sensör hazırlanıyor</div>
         </div>
 
         <div id="compassView" class="compass-wrap">
@@ -336,7 +422,7 @@
             </div>
             <div class="compass-center"></div>
           </div>
-          <div id="compassGuidance" style="margin-top:10px;font-weight:800;color:var(--gold);font-size:14px;">
+          <div id="compassGuidance" style="margin-top:8px;font-weight:800;color:var(--gold);font-size:14px;">
             Telefonu yere paralel tutun
           </div>
         </div>
@@ -346,7 +432,7 @@
             <video id="arVideo" autoplay playsinline muted></video>
             <div class="ar-overlay">
               <div class="ar-crosshair"></div>
-              <svg id="arKaaba" class="ar-kaaba" width="96" height="96" viewBox="0 0 100 100">
+              <svg id="arKaaba" class="ar-kaaba" width="90" height="90" viewBox="0 0 100 100">
                 <polygon points="50,12 86,28 50,44 14,28" fill="#1f2937" stroke="#fbbf24" stroke-width="2.5"/>
                 <polygon points="14,28 50,44 50,86 14,70" fill="#111827" stroke="#fbbf24" stroke-width="2.5"/>
                 <polygon points="86,28 50,44 50,86 86,70" fill="#090d16" stroke="#fbbf24" stroke-width="2.5"/>
@@ -360,57 +446,80 @@
 
         <div id="mapView" style="display:none;">
           <div id="qiblaMap"></div>
-          <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:6px;">
-            Altın çizgi bulunduğunuz noktadan doğrudan Kabe yönünü gösterir (Sensör hatası sıfırdır).
+          <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:5px;">
+            Altın çizgi bulunduğunuz noktadan doğrudan Kabe yönünü gösterir.
           </div>
         </div>
 
         <div class="btn-row">
-          <button class="btn btn-gold" onclick="startSensors()">🧭 Sensörü Başlat</button>
+          <button class="btn btn-gold" onclick="startSensors()">🧭 Sensörü Yenile</button>
           <button class="btn btn-outline" onclick="requestGPS()">📍 GPS Güncelle</button>
         </div>
 
         <div class="info-grid">
-          <div class="info-box"><small>Kıble Açısı</small><strong id="qiblaAngleText">--°</strong></div>
-          <div class="info-box"><small>Kabe Mesafesi</small><strong id="qiblaDistText">-- km</strong></div>
-          <div class="info-box"><small>Cihaz Yönü</small><strong id="headingText">--°</strong></div>
-          <div class="info-box"><small>Konum</small><strong id="gpsSourceText">Seçili İl</strong></div>
+          <div class="info-box"><small>Kıble</small><strong id="qiblaAngleText">--°</strong></div>
+          <div class="info-box"><small>Mesafe</small><strong id="qiblaDistText">--</strong></div>
+          <div class="info-box"><small>Yön</small><strong id="headingText">--°</strong></div>
+          <div class="info-box"><small>Konum</small><strong id="gpsSourceText">İl</strong></div>
         </div>
       </div>
     </section>
 
-    <!-- 3. ZIKIRMATIK -->
+    <!-- 3. ZIKIRMATIK + 99 ESMA + SERBEST YAZI -->
     <section id="tab-zikir" class="tab-panel">
-      <div class="card" style="text-align:center;">
-        <h3>📿 Zikirmatik</h3>
-        <select id="zikirPreset" class="modal-search" onchange="changeZikirPreset()">
-          <option value="Sübhanallah (33)">Sübhanallah (Hedef: 33)</option>
-          <option value="Elhamdülillah (33)">Elhamdülillah (Hedef: 33)</option>
-          <option value="Allahu Ekber (33)">Allahu Ekber (Hedef: 33)</option>
-          <option value="Salavat (100)">Salavat-ı Şerife (Hedef: 100)</option>
-          <option value="Serbest">Serbest Zikir</option>
-        </select>
+      <div class="card">
+        <div class="zikir-header-bar">
+          <button class="btn btn-gold" style="flex:1.2;" onclick="openEsmaModal()">✨ 99 Esmâ Seç</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="selectPresetZikir('Sübhanallah','سُبْحَانَ اللّٰهِ','Allah tüm eksikliklerden münezzehtir',33)">33 Tesbih</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="enableCustomZikir()">✍️ Serbest</button>
+        </div>
+
+        <div id="customZikirBox" class="custom-zikir-row" style="display:none;">
+          <input type="text" id="customZikirInput" class="text-input" placeholder="Zikrinizi yazın (örn: Estağfirullah)" oninput="applyCustomZikir()" />
+          <input type="number" id="customZikirTarget" class="text-input" style="max-width:74px;" placeholder="Hedef" min="0" oninput="applyCustomZikir()" />
+        </div>
+
+        <div class="zikir-active-box">
+          <div id="zikirAr" class="arabic-nesih zikir-ar">يَا لَطِيفُ</div>
+          <div id="zikirTr" class="zikir-tr">Yâ Latîf</div>
+          <div id="zikirMeaning" class="zikir-meaning">Lütfu ve ihsanı bol olan</div>
+        </div>
+
         <div class="zikir-circle" onclick="incZikir()">
           <div class="zikir-count" id="zikirCount">0</div>
-          <div style="font-size:12px;color:#a7f3d0;">Dokun</div>
+          <div class="zikir-target" id="zikirTargetLabel">Hedef: 129</div>
         </div>
+
         <div class="btn-row">
           <button class="btn btn-outline" onclick="resetZikir()">Sıfırla</button>
+          <button class="btn" onclick="openEsmaModal()">Diğer Esmâlar</button>
         </div>
       </div>
     </section>
 
-    <!-- 4. UYARILAR -->
+    <!-- 4. UYARILAR (COMPACT - ZERO SCROLL) -->
     <section id="tab-uyarilar" class="tab-panel">
-      <div class="card">
-        <h3>🔔 Vakit Bazlı Uyarılar</h3>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-          Her vakit için ayrı ayrı seçim yapabilirsiniz. <b>Tam Vakit</b> ve <b>Öncesi (15/30/45 dk)</b> farklı uyarı sesleri çalar.
+      <div class="card" style="padding:10px;margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="margin:0;">🔔 Vakit Bazlı Uyarılar</h3>
+          <span style="font-size:10px;color:var(--muted);">Sarı: Tam Vakit • Yeşil: Öncesi</span>
         </div>
-        <div id="perPrayerAlerts"></div>
-        <div class="btn-row">
-          <button class="btn btn-outline" onclick="playPreChime(); showToast('Vakit öncesi (15/30/45 dk) uyarı sesi');">🎵 Öncesi Sesi</button>
-          <button class="btn btn-gold" onclick="playExactChime(); showToast('Tam vakit uyarı sesi');">🕌 Tam Vakit Sesi</button>
+
+        <div id="perPrayerAlerts" class="alert-table"></div>
+
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-outline" style="padding:8px;" onclick="playPreChime(); showToast('⏳ Vakit öncesi (15/30/45 dk) uyarı sesi');">🎵 Öncesi Sesi</button>
+          <button class="btn btn-gold" style="padding:8px;" onclick="playExactChime(); showEzanDuaToast('🕌 Tam vakit uyarı sesi');">🕌 Tam Vakit Sesi</button>
+        </div>
+
+        <div class="ezan-dua-box" onclick="openDuaModal()" style="cursor:pointer;">
+          <div class="ezan-dua-title">
+            <span>🤲 Bildirimde Ezan Duası (Nesih Hat)</span>
+            <span style="font-size:10px;opacity:0.8;">Büyüt ↗</span>
+          </div>
+          <div class="arabic-nesih ezan-dua-ar">
+            اَللّٰهُمَّ رَبَّ هٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ
+          </div>
         </div>
       </div>
     </section>
@@ -420,7 +529,7 @@
       <div class="card">
         <h3>⚙️ Genel Ayarlar</h3>
         <div class="row">
-          <div><strong>Seçili İl</strong><div style="font-size:12px;color:var(--muted);" id="settingsCityLabel">Mardin</div></div>
+          <div><strong>Seçili İl</strong><div style="font-size:12px;color:var(--muted);" id="settingsCityLabel">Siirt</div></div>
           <button class="btn btn-outline" style="width:auto;padding:7px 14px;" onclick="openCityModal()">Değiştir</button>
         </div>
         <div class="row">
@@ -443,14 +552,14 @@
           <label class="switch"><input type="checkbox" id="cumaSilentToggle" onchange="toggleCumaSilent()"><span class="slider"></span></label>
         </div>
         <div class="btn-row">
-          <button class="btn btn-gold" onclick="requestDndPermission()">🔒 Rahatsız Etmeyin İzni Ver (APK)</button>
+          <button class="btn btn-gold" onclick="requestDndPermission()">🔒 Rahatsız Etmeyin İzni Ver</button>
         </div>
       </div>
 
       <div class="card">
-        <h3>🧭 Pusula İnce Ayar (Kalibrasyon)</h3>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-          Telefonunuzun pusulası haritaya göre sabit bir sapma yapıyorsa buradan düzeltebilirsiniz: <strong id="calValText" style="color:var(--gold);">0°</strong>
+        <h3>🧭 Pusula İnce Ayar</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+          Gerekirse manuel düzeltme: <strong id="calValText" style="color:var(--gold);">0°</strong>
         </div>
         <input type="range" id="calOffset" min="-180" max="180" value="0" style="width:100%;" oninput="saveCalOffset(this.value)" />
       </div>
@@ -467,6 +576,110 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+    const EZAN_DUASI_AR = "اَللّٰهُمَّ رَبَّ هٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ";
+
+    const ESMA_99 = [
+      ["Allâh","اللّٰهُ","Eşi benzeri olmayan tek ilah",66],
+      ["Yâ Rahmân","يَا رَحْمٰنُ","Dünyada her canlıya merhamet eden",298],
+      ["Yâ Rahîm","يَا رَحِيمُ","Ahirette müminlere merhamet eden",258],
+      ["Yâ Melik","يَا مَلِكُ","Mülkün gerçek sahibi",90],
+      ["Yâ Kuddûs","يَا قُدُّوسُ","Her türlü eksiklikten münezzeh",170],
+      ["Yâ Selâm","يَا سَلَامُ","Esenlik ve selamet veren",131],
+      ["Yâ Mü'min","يَا مُؤْمِنُ","Güven ve iman veren",137],
+      ["Yâ Müheymin","يَا مُهَيْمِنُ","Her şeyi görüp gözeten",145],
+      ["Yâ Azîz","يَا عَزِيزُ","İzzet sahibi, mağlup edilemeyen",94],
+      ["Yâ Cebbâr","يَا جَبَّارُ","Dilediğini yaptıran, onaran",206],
+      ["Yâ Mütekebbir","يَا مُتَكَبِّرُ","Büyüklükte eşsiz olan",662],
+      ["Yâ Hâlık","يَا خَالِقُ","Yoktan var eden, yaratan",731],
+      ["Yâ Bâri","يَا بَارِئُ","Her şeyi kusursuz yaratan",214],
+      ["Yâ Musavvir","يَا مُصَوِّرُ","Varlıklara şekil veren",336],
+      ["Yâ Gaffâr","يَا غَفَّارُ","Günahları çokça bağışlayan",1281],
+      ["Yâ Kahhâr","يَا قَهَّارُ","Her şeye galip ve hakim olan",306],
+      ["Yâ Vehhâb","يَا وَهَّابُ","Karşılıksız bolca ihsan eden",14],
+      ["Yâ Rezzâk","يَا رَزَّاقُ","Bütün canlılara rızık veren",308],
+      ["Yâ Fettâh","يَا فَتَّاحُ","Hayır kapılarını açan",489],
+      ["Yâ Alîm","يَا عَلِيمُ","Her şeyi hakkıyla bilen",150],
+      ["Yâ Kâbıd","يَا قَابِضُ","Dilediğinin rızkını daraltan",903],
+      ["Yâ Bâsıt","يَا بَاسِطُ","Rızkı ve rahmeti genişleten",72],
+      ["Yâ Hâfıd","يَا خَافِضُ","Kafir ve zalimleri alçaltan",1481],
+      ["Yâ Râfi","يَا رَافِعُ","Müminleri yücelten",351],
+      ["Yâ Muiz","يَا مُعِزُّ","İzzet ve şeref veren",117],
+      ["Yâ Müzil","يَا مُذِلُّ","Zillete düşüren",770],
+      ["Yâ Semî","يَا سَمِيعُ","Her şeyi işiten",180],
+      ["Yâ Basîr","يَا بَصِيرُ","Her şeyi gören",302],
+      ["Yâ Hakem","يَا حَكَمُ","Mutlak hakim, hükmeden",68],
+      ["Yâ Adl","يَا عَدْلُ","Mutlak adalet sahibi",104],
+      ["Yâ Latîf","يَا لَطِيفُ","Lütfu ve ihsanı bol olan",129],
+      ["Yâ Habîr","يَا خَبِيرُ","Her şeyden haberdar olan",812],
+      ["Yâ Halîm","يَا حَلِيمُ","Acele etmeyen, yumuşak davranan",88],
+      ["Yâ Azîm","يَا عَظِيمُ","Büyüklüğü sonsuz olan",1020],
+      ["Yâ Gafûr","يَا غَفُورُ","Affı ve mağfireti bol olan",1286],
+      ["Yâ Şekûr","يَا شَكُورُ","Az amele çok mükafat veren",526],
+      ["Yâ Aliyy","يَا عَلِيُّ","Yüceler yücesi",110],
+      ["Yâ Kebîr","يَا كَبِيرُ","Büyüklüğüne sınır olmayan",232],
+      ["Yâ Hafîz","يَا حَفِيظُ","Her şeyi koruyup gözeten",998],
+      ["Yâ Mukît","يَا مُقِيتُ","Her canlının gıdasını veren",550],
+      ["Yâ Hasîb","يَا حَسِيبُ","Hesaba çeken, yeterli olan",80],
+      ["Yâ Celîl","يَا جَلِيلُ","Celal ve azamet sahibi",73],
+      ["Yâ Kerîm","يَا كَرِيمُ","Keremi ve cömertliği bol olan",270],
+      ["Yâ Rakîb","يَا رَقِيبُ","Her an gözetleyen",312],
+      ["Yâ Mucîb","يَا مُجِيبُ","Dualara icabet eden",55],
+      ["Yâ Vâsi","يَا وَاسِعُ","İlmi ve rahmeti geniş olan",137],
+      ["Yâ Hakîm","يَا حَكِيمُ","Her işi hikmetli olan",78],
+      ["Yâ Vedûd","يَا وَدُودُ","Kullarını çok seven ve sevilen",20],
+      ["Yâ Mecîd","يَا مَجِيدُ","Şanı yüce ve şerefli olan",57],
+      ["Yâ Bâis","يَا بَاعِثُ","Ölüleri dirilten",573],
+      ["Yâ Şehîd","يَا شَهِيدُ","Her şeye şahit olan",319],
+      ["Yâ Hakk","يَا حَقُّ","Varlığı gerçek ve değişmeyen",108],
+      ["Yâ Vekîl","يَا وَكِيلُ","Kendisine tevekkül edilen",66],
+      ["Yâ Kaviyy","يَا قَوِيُّ","Sonsuz güç ve kudret sahibi",116],
+      ["Yâ Metîn","يَا مَتِينُ","Çok sağlam ve dayanıklı",500],
+      ["Yâ Veliyy","يَا وَلِيُّ","Müminlerin dostu ve yardımcısı",46],
+      ["Yâ Hamîd","يَا حَمِيدُ","Her türlü övgüye layık olan",62],
+      ["Yâ Muhsî","يَا مُحْصِي","Her şeyin sayısını bilen",148],
+      ["Yâ Mübdi","يَا مُبْدِئُ","Varlıkları ilk kez yaratan",56],
+      ["Yâ Muîd","يَا مُعِيدُ","Öldükten sonra tekrar dirilten",124],
+      ["Yâ Muhyî","يَا مُحْيِي","Hayat ve can veren",68],
+      ["Yâ Mümît","يَا مُمِيتُ","Ölümü yaratan",490],
+      ["Yâ Hayy","يَا حَيُّ","Ezeli ve ebedi diri olan",18],
+      ["Yâ Kayyûm","يَا قَيُّومُ","Her şeyi ayakta tutan",156],
+      ["Yâ Vâcid","يَا وَاجِدُ","İstediğini anında bulan",14],
+      ["Yâ Mâcid","يَا مَاجِدُ","Kadri ve şanı büyük olan",48],
+      ["Yâ Vâhid","يَا وَاحِدُ","Tek olan, eşi olmayan",19],
+      ["Yâ Samed","يَا صَمَدُ","Hiçbir şeye muhtaç olmayan",134],
+      ["Yâ Kâdir","يَا قَادِرُ","Her şeye gücü yeten",305],
+      ["Yâ Muktedir","يَا مُقْتَدِرُ","Kudret sahibi",744],
+      ["Yâ Mukaddim","يَا مُقَدِّمُ","Dilediğini öne geçiren",184],
+      ["Yâ Muahhir","يَا مُؤَخِّرُ","Dilediğini geriye bırakan",847],
+      ["Yâ Evvel","يَا أَوَّلُ","Başlangıcı olmayan",37],
+      ["Yâ Âhir","يَا آخِرُ","Sonu olmayan",801],
+      ["Yâ Zâhir","يَا ظَاهِرُ","Varlığı apaçık olan",1106],
+      ["Yâ Bâtın","يَا بَاطِنُ","Akılların idrak edemediği",62],
+      ["Yâ Vâlî","يَا وَالِي","Kainatı tek başına idare eden",47],
+      ["Yâ Müteâlî","يَا مُتَعَالِي","Son derece yüce olan",551],
+      ["Yâ Berr","يَا بَرُّ","İyilik ve ihsanı bol olan",202],
+      ["Yâ Tevvâb","يَا تَوَّابُ","Tövbeleri kabul eden",409],
+      ["Yâ Müntekım","يَا مُنْتَقِمُ","Zalimleri cezalandıran",630],
+      ["Yâ Afüvv","يَا عَفُوُّ","Çokça affeden",156],
+      ["Yâ Raûf","يَا رَؤُوفُ","Çok şefkatli ve merhametli",287],
+      ["Yâ Mâlikü'l-Mülk","يَا مَالِكَ الْمُلْكِ","Mülkün ebedi sahibi",212],
+      ["Yâ Zü'l-Celâli ve'l-İkrâm","يَا ذَا الْجَلَالِ وَالْإِكْرَامِ","Celal ve ikram sahibi",1100],
+      ["Yâ Muksıt","يَا مُقْسِطُ","Adaletle hükmeden",209],
+      ["Yâ Câmi","يَا جَامِعُ","İstediğini bir araya getiren",114],
+      ["Yâ Ganiyy","يَا غَنِيُّ","Sonsuz zenginlik sahibi",1060],
+      ["Yâ Mugnî","يَا مُغْنِي","Dilediğini zengin eden",1100],
+      ["Yâ Mâni","يَا مَانِعُ","Dilediğine engel olan",161],
+      ["Yâ Dârr","يَا ضَارُّ","Hikmetiyle zarar vereni yaratan",1001],
+      ["Yâ Nâfi","يَا نَافِعُ","Fayda ve hayır veren",201],
+      ["Yâ Nûr","يَا نُورُ","Alemleri nurlandıran",256],
+      ["Yâ Hâdî","يَا هَادِي","Hidayet ve doğru yol gösteren",20],
+      ["Yâ Bedî","يَا بَدِيعُ","Eşsiz ve örneksiz yaratan",86],
+      ["Yâ Bâkî","يَا بَاقِي","Varlığı sonsuz olan",113],
+      ["Yâ Vâris","يَا وَارِثُ","Her şeyin gerçek varisi",707],
+      ["Yâ Reşîd","يَا رَشِيدُ","Doğru yolu gösteren",514],
+      ["Yâ Sabûr","يَا صَبُورُ","Çok sabırlı olan",298]
+    ];
+
     const CITIES = [
       [1,"Adana",37.0000,35.3213],[2,"Adıyaman",37.7648,38.2786],[3,"Afyonkarahisar",38.7507,30.5567],
       [4,"Ağrı",39.7191,43.0503],[5,"Amasya",40.6499,35.8353],[6,"Ankara",39.9334,32.8597],
@@ -515,11 +728,14 @@
       Isha: { 0: true, 15: false, 30: false, 45: false }
     };
 
-    let selectedPlate = Number(localStorage.getItem("ezan_plate")) || 47;
+    let selectedPlate = Number(localStorage.getItem("ezan_plate")) || 56;
     let alertPrefs = JSON.parse(localStorage.getItem("ezan_per_prayer_alerts") || "null") || DEFAULT_ALERTS;
     let calOffset = Number(localStorage.getItem("ezan_cal_offset") || 0);
     let cumaSilentEnabled = localStorage.getItem("ezan_cuma_silent") === "1";
-    let zikirCount = Number(localStorage.getItem("ezan_zikir") || 0);
+
+    let zikirState = JSON.parse(localStorage.getItem("ezan_zikir_state") || "null") || {
+      tr: "Yâ Latîf", ar: "يَا لَطِيفُ", meaning: "Lütfu ve ihsanı bol olan", target: 129, count: 0, custom: false
+    };
 
     let currentTimings = null;
     let userLat = null, userLng = null;
@@ -527,6 +743,8 @@
     let currentHeading = 0;
     let qiblaMode = "compass";
     let sensorActive = false;
+    let gotAbsoluteWebEvent = false;
+    let nativeCompassListener = null;
     let cameraStream = null;
     let leafletMap = null, mapLine = null, mapMarker = null;
     let firedAlerts = new Set();
@@ -534,16 +752,23 @@
     const Cap = window.Capacitor;
     const LocalNotif = Cap && Cap.Plugins && Cap.Plugins.LocalNotifications ? Cap.Plugins.LocalNotifications : null;
     const CumaSilent = Cap && Cap.Plugins && Cap.Plugins.CumaSilent ? Cap.Plugins.CumaSilent : null;
+    const NativeCompass = Cap && Cap.Plugins && Cap.Plugins.NativeCompass ? Cap.Plugins.NativeCompass : null;
 
     function showToast(msg) {
       const t = document.getElementById("toast");
-      t.textContent = msg;
+      t.innerHTML = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.style.display = "none", 3600);
+      window._toastTimer = setTimeout(() => t.style.display = "none", 4200);
     }
 
-    // Distinct Sound 1: Soft double chime for 15/30/45 min reminders
+    function showEzanDuaToast(title) {
+      showToast(`${title}<div class="arabic-nesih" style="font-size:17px;color:#fef3c7;margin-top:4px;font-weight:400;">${EZAN_DUASI_AR}</div>`);
+    }
+
+    function openDuaModal() { document.getElementById("duaModal").classList.add("open"); }
+    function closeDuaModal() { document.getElementById("duaModal").classList.remove("open"); }
+
     function playPreChime() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -559,7 +784,6 @@
       if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
     }
 
-    // Distinct Sound 2: Rich, longer melodic chime for exact prayer time
     function playExactChime() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -581,17 +805,14 @@
       document.getElementById("citySearch").value = "";
       filterCities();
     }
-    function closeCityModal() {
-      document.getElementById("cityModal").classList.remove("open");
-    }
+    function closeCityModal() { document.getElementById("cityModal").classList.remove("open"); }
     function filterCities() {
       const q = document.getElementById("citySearch").value.toLocaleLowerCase("tr-TR").trim();
-      const wrap = document.getElementById("cityListScroll");
-      wrap.innerHTML = CITIES.filter(c =>
+      document.getElementById("cityListScroll").innerHTML = CITIES.filter(c =>
         c[1].toLocaleLowerCase("tr-TR").includes(q) || String(c[0]).includes(q)
       ).map(c => `
-        <button class="city-opt ${c[0] === selectedPlate ? 'active' : ''}" onclick="selectCity(${c[0]}); closeCityModal();">
-          ${String(c[0]).padStart(2,'0')} - ${c[1]}
+        <button class="list-opt ${c[0] === selectedPlate ? 'active' : ''}" onclick="selectCity(${c[0]}); closeCityModal();">
+          <span>${String(c[0]).padStart(2,'0')} - ${c[1]}</span>
         </button>
       `).join("");
     }
@@ -659,15 +880,12 @@
     }
 
     function getPrayerLabel(p) {
-      const isFriday = new Date().getDay() === 5;
-      if (isFriday && p.key === "Dhuhr") return "Cuma";
-      return p.label;
+      return (new Date().getDay() === 5 && p.key === "Dhuhr") ? "Cuma" : p.label;
     }
 
     function renderPrayerList() {
       if (!currentTimings) return;
-      const now = new Date();
-      document.getElementById("todayDate").textContent = now.toLocaleDateString("tr-TR", {
+      document.getElementById("todayDate").textContent = new Date().toLocaleDateString("tr-TR", {
         weekday: "long", day: "numeric", month: "long", year: "numeric"
       });
       const next = getNextPrayer();
@@ -702,21 +920,20 @@
       checkWebAlerts(next, diffSec);
     }
 
-    // Per-Prayer Alert Matrix UI
+    // COMPACT SINGLE-SCREEN ALERTS
     function renderPerPrayerAlerts() {
       const wrap = document.getElementById("perPrayerAlerts");
       wrap.innerHTML = PRAYER_META.map(p => {
         const prefs = alertPrefs[p.key] || { 0: false, 15: false, 30: false, 45: false };
+        const shortLabel = p.key === 'Dhuhr' ? 'Öğle' : p.label;
         return `
-          <div class="alert-card">
-            <div class="alert-card-head">
-              <span>${p.icon} ${p.label} ${p.key === 'Dhuhr' ? '/ Cuma' : ''}</span>
-            </div>
+          <div class="alert-row-compact">
+            <div class="alert-row-label"><span>${p.icon}</span> ${shortLabel}</div>
             <div class="pill-group">
-              <button class="pill-btn exact ${prefs[0] ? 'on' : ''}" onclick="togglePrayerAlert('${p.key}', 0)">Tam Vakit</button>
-              <button class="pill-btn ${prefs[15] ? 'on' : ''}" onclick="togglePrayerAlert('${p.key}', 15)">15 dk önce</button>
-              <button class="pill-btn ${prefs[30] ? 'on' : ''}" onclick="togglePrayerAlert('${p.key}', 30)">30 dk önce</button>
-              <button class="pill-btn ${prefs[45] ? 'on' : ''}" onclick="togglePrayerAlert('${p.key}', 45)">45 dk önce</button>
+              <button class="pill-btn exact ${prefs[0] ? 'on' : ''}" onclick="togglePrayerAlert('${p.key}', 0)">Tam</button>
+              <button class="pill-btn ${prefs[15] ? 'on' : ''}" onclick="togglePrayerAlert('${p.key}', 15)">15 dk</button>
+              <button class="pill-btn ${prefs[30] ? 'on' : ''}" onclick="togglePrayerAlert('${p.key}', 30)">30 dk</button>
+              <button class="pill-btn ${prefs[45] ? 'on' : ''}" onclick="togglePrayerAlert('${p.key}', 45)">45 dk</button>
             </div>
           </div>
         `;
@@ -740,10 +957,15 @@
         if (Math.abs(diffSec - min * 60) <= 2 && !firedAlerts.has(id)) {
           firedAlerts.add(id);
           const msg = min === 0 ? `${next.label} vakti girdi!` : `${next.label} vaktine ${min} dakika kaldı.`;
-          if (min === 0) playExactChime(); else playPreChime();
-          showToast("🕌 " + msg);
+          if (min === 0) {
+            playExactChime();
+            showEzanDuaToast("🕌 " + msg);
+          } else {
+            playPreChime();
+            showToast("⏳ " + msg);
+          }
           if ("Notification" in window && Notification.permission === "granted") {
-            new Notification("Ezan Vakti", { body: msg, icon: "icon-192.png" });
+            new Notification("Ezan Vakti", { body: min === 0 ? `${msg}\n${EZAN_DUASI_AR}` : msg, icon: "icon-192.png" });
           }
         }
       });
@@ -768,10 +990,12 @@
             if (!prefs[min]) return;
             const fireAt = new Date(base.getTime() - min * 60000);
             if (fireAt > now) {
+              const pName = getPrayerLabel(p);
               notifs.push({
                 id: nid++,
-                title: min === 0 ? `🕌 ${getPrayerLabel(p)} Vakti` : `⏳ ${getPrayerLabel(p)} Vaktine ${min} dk`,
-                body: min === 0 ? `${getPrayerLabel(p)} vakti girdi.` : `${getPrayerLabel(p)} vaktine ${min} dakika kaldı.`,
+                title: min === 0 ? `🕌 ${pName} Vakti Girdi` : `⏳ ${pName} Vaktine ${min} dk`,
+                body: min === 0 ? `${pName} vakti girdi.` : `${pName} vaktine ${min} dakika kaldı.`,
+                largeBody: min === 0 ? `${pName} vakti girdi.\n\n${EZAN_DUASI_AR}` : undefined,
                 schedule: { at: fireAt }
               });
             }
@@ -792,51 +1016,37 @@
       }
     }
 
-    // Cuma Auto-Silent (45 min)
+    // Cuma Silent
     async function requestDndPermission() {
-      if (CumaSilent) {
-        await CumaSilent.requestPermission();
-      } else {
-        showToast("Bu özellik telefonunuza kurduğunuz APK sürümünde çalışır.");
-      }
+      if (CumaSilent) await CumaSilent.requestPermission();
+      else showToast("Bu özellik telefonunuza kurduğunuz APK sürümünde çalışır.");
     }
-
     async function toggleCumaSilent() {
       cumaSilentEnabled = document.getElementById("cumaSilentToggle").checked;
       localStorage.setItem("ezan_cuma_silent", cumaSilentEnabled ? "1" : "0");
       if (cumaSilentEnabled) {
         if (CumaSilent) {
           const p = await CumaSilent.hasPermission();
-          if (!p.granted) {
-            showToast("Lütfen önce 'Rahatsız Etmeyin İzni Ver' butonuna basıp izin verin.");
-          } else {
-            await scheduleCumaIfNeeded();
-            showToast("Cuma vakti otomatik sessize alma (45 dk) aktif!");
-          }
-        } else {
-          showToast("Ayar kaydedildi (APK kurulumunda aktif olacaktır).");
-        }
+          if (!p.granted) showToast("Lütfen önce 'Rahatsız Etmeyin İzni Ver' butonuna basıp izin verin.");
+          else { await scheduleCumaIfNeeded(); showToast("Cuma vakti otomatik sessiz (45 dk) aktif!"); }
+        } else showToast("Ayar kaydedildi (APK'da aktif).");
       } else if (CumaSilent) {
         await CumaSilent.cancelCumaSilent();
-        showToast("Cuma otomatik sessize alma kapatıldı.");
+        showToast("Cuma otomatik sessiz kapatıldı.");
       }
     }
-
     async function scheduleCumaIfNeeded() {
       if (!cumaSilentEnabled || !CumaSilent || !currentTimings) return;
       const now = new Date();
-      // Find next Friday (or today if Friday and before Dhuhr)
       const [hh, mm] = currentTimings.Dhuhr.split(":").map(Number);
       let daysUntilFri = (5 - now.getDay() + 7) % 7;
       let start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilFri, hh, mm, 0);
       if (start <= now) start = new Date(start.getTime() + 7 * 86400000);
       const end = new Date(start.getTime() + 45 * 60000);
-      try {
-        await CumaSilent.scheduleCumaSilent({ startMs: start.getTime(), endMs: end.getTime() });
-      } catch(e) {}
+      try { await CumaSilent.scheduleCumaSilent({ startMs: start.getTime(), endMs: end.getTime() }); } catch(e) {}
     }
 
-    // QIBLA (Fixed Heading + Magnetic Declination + Map Mode)
+    // QIBLA + NATIVE ANDROID HARDWARE COMPASS (ZERO 95-DEG ERROR)
     function updateQiblaMath(lat, lng, label) {
       const kLat = 21.4225 * Math.PI / 180, kLng = 39.8262 * Math.PI / 180;
       const uLat = lat * Math.PI / 180, uLng = lng * Math.PI / 180;
@@ -848,7 +1058,7 @@
       const dist = Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 
       document.getElementById("qiblaAngleText").textContent = `${Math.round(qiblaBearing)}°`;
-      document.getElementById("qiblaDistText").textContent = `${dist.toLocaleString("tr-TR")} km`;
+      document.getElementById("qiblaDistText").textContent = `${dist} km`;
       document.getElementById("gpsSourceText").textContent = label;
       document.getElementById("qiblaNeedleWrap").style.transform = `rotate(${qiblaBearing}deg)`;
       updateCompassUI();
@@ -860,9 +1070,7 @@
       if (!leafletMap) {
         leafletMap = L.map("qiblaMap").setView([lat, lng], 16);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
-      } else {
-        leafletMap.setView([lat, lng], 16);
-      }
+      } else leafletMap.setView([lat, lng], 16);
       if (mapLine) leafletMap.removeLayer(mapLine);
       if (mapMarker) leafletMap.removeLayer(mapMarker);
       mapMarker = L.circleMarker([lat, lng], { radius: 8, color: "#10b981", fillColor: "#10b981", fillOpacity: 1 }).addTo(leafletMap);
@@ -875,49 +1083,63 @@
       showToast("GPS konumu alınıyor...");
       navigator.geolocation.getCurrentPosition(pos => {
         userLat = pos.coords.latitude; userLng = pos.coords.longitude;
-        updateQiblaMath(userLat, userLng, "GPS Aktif");
+        updateQiblaMath(userLat, userLng, "GPS");
+        if (NativeCompass && sensorActive) startSensors();
         showToast("GPS güncellendi!");
       }, () => showToast("GPS izni verilmedi, seçili il kullanılıyor."), { enableHighAccuracy: true, timeout: 10000 });
     }
 
-    // Fixed W3C heading calculation (No 90-degree error)
-    function handleOrientation(e) {
-      let heading = null;
-      if (typeof e.webkitCompassHeading === "number") {
-        heading = e.webkitCompassHeading;
-      } else if (e.alpha !== null) {
-        const deg = Math.PI / 180;
-        const a = e.alpha * deg, b = (e.beta || 0) * deg, g = (e.gamma || 0) * deg;
-        if (Math.abs(e.beta || 0) < 45 && qiblaMode !== "ar") {
-          // Flat compass mode: 360 - alpha gives clockwise azimuth from North
-          heading = (360 - e.alpha) % 360;
-        } else {
-          // Upright AR camera mode: project device -Z (camera forward) to world East/North
-          const worldEast = -Math.cos(a)*Math.sin(g) - Math.sin(a)*Math.sin(b)*Math.cos(g);
-          const worldNorth = -Math.sin(a)*Math.sin(g) + Math.cos(a)*Math.sin(b)*Math.cos(g);
-          heading = (Math.atan2(worldEast, worldNorth) * 180 / Math.PI + 360) % 360;
-        }
-        // Turkey magnetic declination (~+5.5 deg East)
-        heading = (heading + 5.5) % 360;
+    function onWebOrientationAbsolute(e) {
+      if (e.alpha === null) return;
+      gotAbsoluteWebEvent = true;
+      applyWebOrientation(e);
+    }
+    function onWebOrientationFallback(e) {
+      if (gotAbsoluteWebEvent) return; // NEVER let relative event overwrite absolute!
+      if (typeof e.webkitCompassHeading === "number" || e.absolute === true) {
+        applyWebOrientation(e);
       }
+    }
+    function applyWebOrientation(e) {
+      let heading = null;
+      if (typeof e.webkitCompassHeading === "number") heading = e.webkitCompassHeading;
+      else if (e.alpha !== null) heading = (360 - e.alpha + 5.5) % 360;
       if (heading !== null && !isNaN(heading)) {
         sensorActive = true;
         currentHeading = (heading + calOffset + 360) % 360;
-        document.getElementById("sensorStatus").textContent = "🟢 Sensör Aktif";
+        document.getElementById("sensorStatus").textContent = "🟢 Web Pusula Aktif";
         updateCompassUI();
       }
     }
 
     async function startSensors() {
+      const c = CITIES.find(x => x[0] === selectedPlate);
+      const lat = userLat ?? c[2], lng = userLng ?? c[3];
+
+      if (NativeCompass) {
+        try {
+          if (nativeCompassListener) { nativeCompassListener.remove(); nativeCompassListener = null; }
+          nativeCompassListener = await NativeCompass.addListener("heading", data => {
+            sensorActive = true;
+            currentHeading = (data.heading + calOffset + 360) % 360;
+            document.getElementById("sensorStatus").textContent = "🟢 Donanım Pusulası (Gerçek Kuzey)";
+            updateCompassUI();
+          });
+          await NativeCompass.start({ lat, lng, mode: qiblaMode === "ar" ? "ar" : "compass" });
+          return;
+        } catch (err) {}
+      }
+
+      // Browser fallback
       try {
         if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
           const perm = await DeviceOrientationEvent.requestPermission();
           if (perm !== "granted") return showToast("Pusula izni reddedildi.");
         }
-        window.removeEventListener("deviceorientationabsolute", handleOrientation, true);
-        window.removeEventListener("deviceorientation", handleOrientation, true);
-        window.addEventListener("deviceorientationabsolute", handleOrientation, true);
-        window.addEventListener("deviceorientation", handleOrientation, true);
+        window.removeEventListener("deviceorientationabsolute", onWebOrientationAbsolute, true);
+        window.removeEventListener("deviceorientation", onWebOrientationFallback, true);
+        window.addEventListener("deviceorientationabsolute", onWebOrientationAbsolute, true);
+        window.addEventListener("deviceorientation", onWebOrientationFallback, true);
         document.getElementById("sensorStatus").textContent = "🟢 Sensör Dinleniyor";
       } catch(e) {}
     }
@@ -936,7 +1158,7 @@
 
       const arStage = document.getElementById("arStage");
       arStage.classList.toggle("aligned", aligned);
-      const offsetX = Math.max(-160, Math.min(160, diff * 3.2));
+      const offsetX = Math.max(-155, Math.min(155, diff * 3.1));
       const arKaaba = document.getElementById("arKaaba");
       arKaaba.style.transform = `translate(calc(-50% + ${offsetX}px), -50%) scale(${aligned ? 1.15 : 0.92})`;
       arKaaba.style.opacity = absDiff < 55 ? "1" : "0.18";
@@ -952,15 +1174,18 @@
       document.getElementById("arView").style.display = mode === "ar" ? "block" : "none";
       document.getElementById("mapView").style.display = mode === "map" ? "block" : "none";
 
+      if (NativeCompass && mode !== "map") {
+        try { await NativeCompass.setMode({ mode: mode === "ar" ? "ar" : "compass" }); } catch(e) {}
+      }
+
       if (mode === "ar") {
-        startSensors();
+        if (!sensorActive) startSensors();
         try {
           cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
           document.getElementById("arVideo").srcObject = cameraStream;
         } catch(e) { showToast("Kamera izni verilmedi."); }
-      } else {
-        stopCamera();
-      }
+      } else stopCamera();
+
       if (mode === "map") {
         const c = CITIES.find(x => x[0] === selectedPlate);
         renderQiblaMap(userLat ?? c[2], userLng ?? c[3]);
@@ -971,19 +1196,77 @@
       if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
     }
 
-    // Zikirmatik
+    // ZIKIRMATIK + 99 ESMA + CUSTOM
+    function saveZikirState() {
+      localStorage.setItem("ezan_zikir_state", JSON.stringify(zikirState));
+      renderZikirUI();
+    }
+    function renderZikirUI() {
+      document.getElementById("zikirAr").textContent = zikirState.ar || "";
+      document.getElementById("zikirAr").style.display = zikirState.ar ? "block" : "none";
+      document.getElementById("zikirTr").textContent = zikirState.tr || "Serbest Zikir";
+      document.getElementById("zikirMeaning").textContent = zikirState.meaning || "";
+      document.getElementById("zikirCount").textContent = zikirState.count;
+      document.getElementById("zikirTargetLabel").textContent = zikirState.target > 0 ? `Hedef: ${zikirState.target}` : "Serbest Sayaç";
+      document.getElementById("customZikirBox").style.display = zikirState.custom ? "flex" : "none";
+    }
     function incZikir() {
-      zikirCount++;
-      localStorage.setItem("ezan_zikir", zikirCount);
-      document.getElementById("zikirCount").textContent = zikirCount;
-      if (navigator.vibrate) navigator.vibrate(25);
+      zikirState.count++;
+      if (zikirState.target > 0 && zikirState.count === zikirState.target) {
+        if (navigator.vibrate) navigator.vibrate([120, 70, 120]);
+        showToast(`✨ Tebrikler! ${zikirState.tr} (${zikirState.target}) tamamlandı.`);
+      } else if (navigator.vibrate) {
+        navigator.vibrate(22);
+      }
+      saveZikirState();
     }
-    function resetZikir() {
-      zikirCount = 0;
-      localStorage.setItem("ezan_zikir", 0);
-      document.getElementById("zikirCount").textContent = 0;
+    function resetZikir() { zikirState.count = 0; saveZikirState(); }
+    function selectPresetZikir(tr, ar, meaning, target) {
+      zikirState = { tr, ar, meaning, target, count: 0, custom: false };
+      saveZikirState();
     }
-    function changeZikirPreset() { resetZikir(); }
+    function enableCustomZikir() {
+      zikirState = { tr: "Serbest Zikir", ar: "", meaning: "Kendi zikrinizi yukarıya yazabilirsiniz", target: 0, count: 0, custom: true };
+      document.getElementById("customZikirInput").value = "";
+      document.getElementById("customZikirTarget").value = "";
+      saveZikirState();
+      setTimeout(() => document.getElementById("customZikirInput").focus(), 50);
+    }
+    function applyCustomZikir() {
+      const txt = document.getElementById("customZikirInput").value.trim();
+      const tgt = Number(document.getElementById("customZikirTarget").value) || 0;
+      zikirState.tr = txt || "Serbest Zikir";
+      zikirState.target = tgt;
+      saveZikirState();
+    }
+    function openEsmaModal() {
+      document.getElementById("esmaModal").classList.add("open");
+      document.getElementById("esmaSearch").value = "";
+      filterEsma();
+    }
+    function closeEsmaModal() { document.getElementById("esmaModal").classList.remove("open"); }
+    function filterEsma() {
+      const q = document.getElementById("esmaSearch").value.toLocaleLowerCase("tr-TR").trim();
+      document.getElementById("esmaListScroll").innerHTML = ESMA_99.map((e, idx) => ({ e, idx }))
+        .filter(({ e }) => e[0].toLocaleLowerCase("tr-TR").includes(q) || e[2].toLocaleLowerCase("tr-TR").includes(q) || String(e[3]).includes(q))
+        .map(({ e, idx }) => `
+          <button class="list-opt" onclick="selectEsma(${idx})">
+            <div>
+              <div style="font-weight:800;">${idx + 1}. ${e[0]}</div>
+              <div style="font-size:11px;color:var(--muted);font-weight:500;">${e[2]}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="arabic-nesih" style="font-size:18px;line-height:1.2;color:#fef3c7;">${e[1]}</div>
+              <span class="esma-badge">${e[3]}</span>
+            </div>
+          </button>
+        `).join("");
+    }
+    function selectEsma(idx) {
+      const e = ESMA_99[idx];
+      selectPresetZikir(e[0], e[1], e[2], e[3]);
+      closeEsmaModal();
+    }
 
     // Settings
     function toggleAmoled() {
@@ -1003,7 +1286,11 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       if (tab === "kible" && !sensorActive) startSensors();
-      if (tab !== "kible") stopCamera();
+      if (tab !== "kible") {
+        stopCamera();
+        if (NativeCompass) NativeCompass.stop().catch(()=>{});
+        sensorActive = false;
+      }
     }
 
     // Init
@@ -1014,8 +1301,8 @@
     document.getElementById("cumaSilentToggle").checked = cumaSilentEnabled;
     document.getElementById("calOffset").value = calOffset;
     document.getElementById("calValText").textContent = `${calOffset}°`;
-    document.getElementById("zikirCount").textContent = zikirCount;
 
+    renderZikirUI();
     renderPerPrayerAlerts();
     selectCity(selectedPlate);
     setInterval(tick, 1000);
