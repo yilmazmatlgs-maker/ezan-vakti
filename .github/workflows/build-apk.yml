@@ -29,12 +29,17 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Native Pusula ve Cuma Sessiz Modu Kodlarini Ekle
+      - name: Native Pusula, Cuma Sessiz, Ozel Sesler ve Widget Ekle
         run: |
           PKG_DIR="android/app/src/main/java/com/ezanvakti/turkiye"
-          cp native-android/CompassPlugin.java "$PKG_DIR/"
-          cp native-android/CumaSilentPlugin.java "$PKG_DIR/"
-          cp native-android/SilentReceiver.java "$PKG_DIR/"
+          RES_DIR="android/app/src/main/res"
+          mkdir -p "$RES_DIR/raw" "$RES_DIR/layout" "$RES_DIR/xml"
+
+          cp native-android/java/*.java "$PKG_DIR/"
+          cp native-android/raw/*.wav "$RES_DIR/raw/"
+          cp native-android/layout/widget_ezan.xml "$RES_DIR/layout/"
+          cp native-android/xml/widget_ezan_info.xml "$RES_DIR/xml/"
+
           cat << 'EOF' > "$PKG_DIR/MainActivity.java"
           package com.ezanvakti.turkiye;
           import android.os.Bundle;
@@ -49,11 +54,11 @@ jobs:
           }
           EOF
 
-      - name: Izinleri ve Receiveri AndroidManifest.xml Icine Ekle
+      - name: Izinleri, SilentReceiver ve Widgeti AndroidManifest.xml Icine Ekle
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i '/<application/i \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />' "$MANIFEST"
-          sed -i '/<\/application>/i \        <receiver android:name=".SilentReceiver" android:exported="false" />' "$MANIFEST"
+          sed -i '/<\/application>/i \        <receiver android:name=".SilentReceiver" android:exported="false" />\n        <receiver android:name=".EzanWidgetProvider" android:exported="true">\n            <intent-filter>\n                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n            </intent-filter>\n            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ezan_info" />\n        </receiver>' "$MANIFEST"
 
       - name: APK Derle (Gradle)
         working-directory: android
@@ -64,5 +69,5 @@ jobs:
       - name: Hazir APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: EzanVakti-v3-APK
+          name: EzanVakti-v4-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
