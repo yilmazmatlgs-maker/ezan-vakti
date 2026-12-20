@@ -39,11 +39,11 @@
     body {
       display: flex; flex-direction: column;
       max-width: 560px; margin: 0 auto;
-      min-height: 100vh; position: relative;
-      padding-bottom: 66px;
+      height: 100dvh; overflow: hidden;
+      padding-bottom: 60px;
     }
     @media (orientation: landscape) {
-      body { max-width: 100%; padding-bottom: 54px; }
+      body { max-width: 100%; padding-bottom: 48px; }
     }
     .arabic-nesih {
       font-family: "Scheherazade New", "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
@@ -53,9 +53,8 @@
     header {
       padding: 8px 12px;
       background: linear-gradient(180deg, #064e3b 0%, var(--bg) 100%);
-      position: sticky; top: 0; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
     body.amoled header { background: #000000; }
     .city-trigger {
@@ -75,28 +74,27 @@
       border: 1px solid rgba(16,185,129,0.3); font-weight: 700; cursor: pointer;
     }
 
-    main { flex: 1; padding: 8px 11px 10px; display: flex; flex-direction: column; }
-    .tab-panel { display: none; flex: 1; }
-    .tab-panel.active { display: flex; flex-direction: column; animation: fadeIn 0.16s ease; }
+    main {
+      flex: 1; min-height: 0; padding: 8px 10px 8px;
+      display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .tab-panel { display: none; flex: 1; min-height: 0; }
+    .tab-panel.active { display: flex; flex-direction: column; animation: fadeIn 0.15s ease; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     .hero-card {
       background: linear-gradient(135deg, #065f46 0%, #064e3b 60%, #022c22 100%);
       border: 1px solid rgba(251, 191, 36, 0.28);
-      border-radius: 16px; padding: 11px 12px; text-align: center;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
-      margin-bottom: 8px;
+      border-radius: 16px; padding: 10px 12px; text-align: center;
+      margin-bottom: 8px; flex-shrink: 0;
     }
     body.amoled .hero-card { background: #0b1613; }
     .hero-sub { font-size: 11px; color: #a7f3d0; font-weight: 600; }
     .hero-next { font-size: 18px; font-weight: 800; color: var(--gold); margin: 2px 0; }
-    .countdown {
-      font-size: 32px; font-weight: 900; letter-spacing: 2px;
-      font-variant-numeric: tabular-nums; margin: 2px 0;
-    }
+    .countdown { font-size: 32px; font-weight: 900; letter-spacing: 2px; font-variant-numeric: tabular-nums; margin: 2px 0; }
     .hero-dates { font-size: 11px; color: #cbd5e1; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
     .dini-pill {
-      display: inline-block; margin-top: 5px; font-size: 10px; font-weight: 700;
+      display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 700;
       padding: 2px 9px; border-radius: 999px;
       background: rgba(251,191,36,0.16); color: var(--gold); border: 1px solid rgba(251,191,36,0.28);
     }
@@ -104,8 +102,7 @@
     .prayer-list { display: flex; flex-direction: column; gap: 5px; }
     .prayer-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 13px; border-radius: 12px;
-      background: var(--surface); border: 1px solid var(--border);
+      padding: 9px 13px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
     }
     .prayer-item.current { background: var(--surface-light); border-color: var(--gold); }
     .prayer-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -116,26 +113,26 @@
     }
 
     .daily-quote {
-      margin-top: 8px; padding: 9px 11px; border-radius: 12px;
+      margin-top: 8px; padding: 8px 11px; border-radius: 12px;
       background: var(--surface); border: 1px solid rgba(251,191,36,0.2);
-      font-size: 11.5px; line-height: 1.45; color: #e2e8f0;
+      font-size: 11.5px; line-height: 1.4; color: #e2e8f0;
     }
     .daily-quote strong { color: var(--gold); font-size: 11px; display: block; margin-bottom: 2px; }
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px; margin-bottom: 8px;
+      border-radius: 14px; padding: 10px; margin-bottom: 8px;
     }
-    .card h3 { margin: 0 0 8px; font-size: 14px; color: var(--gold); }
+    .card h3 { margin: 0 0 7px; font-size: 14px; color: var(--gold); }
     .row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px;
     }
     .row:last-child { border-bottom: none; }
 
-    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
     .sub-tabs button {
-      padding: 8px; border-radius: 11px; border: 1px solid var(--border);
+      padding: 7px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface); color: var(--muted); font-weight: 800; font-size: 12px; cursor: pointer;
     }
     .sub-tabs button.active { background: var(--gold); color: #022c22; border-color: var(--gold); }
@@ -149,17 +146,16 @@
 
     .btn {
       width: 100%; padding: 9px 11px; border-radius: 10px; border: none;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-      background: var(--primary); color: #022c22;
+      font-size: 12px; font-weight: 700; cursor: pointer; background: var(--primary); color: #022c22;
     }
     .btn-gold { background: var(--gold); color: #022c22; }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
     .btn-row { display: flex; gap: 6px; margin-top: 7px; }
 
-    /* COMPACT ALERTS */
+    /* ALERTS */
     .alert-table { display: flex; flex-direction: column; gap: 5px; }
     .alert-row-compact {
-      display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 5px;
+      display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 5px;
       padding: 6px 7px; border-radius: 10px; background: rgba(0,0,0,0.22); border: 1px solid var(--border);
     }
     .alert-row-label { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
@@ -191,7 +187,7 @@
     }
     .compass-wrap { display: flex; flex-direction: column; align-items: center; padding: 4px 0; }
     .compass-box {
-      width: 235px; height: 235px; position: relative;
+      width: 230px; height: 230px; position: relative;
       border-radius: 50%; border: 4px solid rgba(251,191,36,0.35);
       background: radial-gradient(circle, #0b3b2e 0%, #031913 100%);
       transition: border-color 0.25s, box-shadow 0.25s;
@@ -210,8 +206,7 @@
     .c-w { left: 11px; top: 50%; transform: translateY(-50%); }
     .qibla-needle-wrap { position: absolute; inset: 0; }
     .qibla-needle {
-      position: absolute; left: 50%; top: 24px; bottom: 50%; width: 4px;
-      transform: translateX(-50%);
+      position: absolute; left: 50%; top: 24px; bottom: 50%; width: 4px; transform: translateX(-50%);
       background: linear-gradient(180deg, var(--gold) 0%, rgba(251,191,36,0.2) 100%); border-radius: 4px;
     }
     .kaaba-tip { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; }
@@ -219,7 +214,7 @@
       position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
       width: 12px; height: 12px; border-radius: 50%; background: var(--gold); border: 2px solid #022c22; z-index: 4;
     }
-    .ar-stage { position: relative; width: 100%; height: 280px; border-radius: 14px; overflow: hidden; background: #020617; border: 2px solid var(--border); }
+    .ar-stage { position: relative; width: 100%; height: 270px; border-radius: 14px; overflow: hidden; background: #020617; border: 2px solid var(--border); }
     .ar-stage.aligned { border-color: #10b981; }
     video#arVideo { width: 100%; height: 100%; object-fit: cover; }
     .ar-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
@@ -230,83 +225,111 @@
       background: rgba(2, 44, 34, 0.88); padding: 6px 12px; border-radius: 999px;
       font-size: 11px; font-weight: 800; border: 1px solid rgba(251,191,36,0.4); white-space: nowrap;
     }
-    #qiblaMap { width: 100%; height: 280px; border-radius: 12px; border: 1px solid var(--border); z-index: 1; }
+    #qiblaMap { width: 100%; height: 270px; border-radius: 12px; border: 1px solid var(--border); z-index: 1; }
     .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 7px; }
     .info-box { background: rgba(0,0,0,0.22); border-radius: 9px; padding: 5px 3px; text-align: center; }
     .info-box small { display: block; color: var(--muted); font-size: 10px; }
     .info-box strong { font-size: 12px; color: var(--gold); }
 
-    /* KURAN MUSHAF SINGLE-PAGE FIT */
+    /* KURAN MUSHAF SINGLE-SCREEN FIT + 3 THEMES + RTL NAVIGATION */
     .quran-toolbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 11px; padding: 5px 7px; margin-bottom: 6px;
+      border-radius: 10px; padding: 4px 6px; margin-bottom: 5px; flex-shrink: 0;
     }
     .q-mini-btn {
-      background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+      background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px 7px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .q-mini-btn.active { background: var(--gold); color: #022c22; border-color: var(--gold); }
+
     .mushaf-frame {
-      flex: 1;
-      background: #10251e;
-      border: 2px solid rgba(251, 191, 36, 0.42);
+      flex: 1; min-height: 0;
       border-radius: 13px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       display: flex; flex-direction: column;
-      height: calc(100vh - 205px);
       overflow: hidden;
       position: relative;
+      transition: background 0.2s, color 0.2s;
     }
-    body.amoled .mushaf-frame { background: #070a09; }
+    /* Theme 1: Diyanet Mushaf Cream (Yellowish-cream bg + Black Arabic text) */
+    .mushaf-frame.theme-cream {
+      background: #FBF4DF;
+      border: 2px solid #D4A94E;
+      color: #111827;
+    }
+    .mushaf-frame.theme-cream .mushaf-meta { color: #854D0E; border-bottom-color: rgba(180, 130, 40, 0.35); }
+    .mushaf-frame.theme-cream .mushaf-arabic-body { color: #111111; }
+    .mushaf-frame.theme-cream .ayah-num { color: #92400E; }
+    .mushaf-frame.theme-cream .surah-banner { background: #F3E5BD; color: #78350F; border-color: #D4A94E; }
+    .mushaf-frame.theme-cream .meal-body { color: #1F2937; }
+    .mushaf-frame.theme-cream .meal-ayah { border-bottom-color: rgba(0,0,0,0.08); }
+    .mushaf-frame.theme-cream .meal-ayah b { color: #92400E; }
+
+    /* Theme 2: Pure Black bg + Crisp White Arabic text */
+    .mushaf-frame.theme-black {
+      background: #000000;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      color: #FFFFFF;
+    }
+    .mushaf-frame.theme-black .mushaf-meta { color: #FBBF24; border-bottom-color: rgba(251,191,36,0.28); }
+    .mushaf-frame.theme-black .mushaf-arabic-body { color: #FFFFFF; }
+    .mushaf-frame.theme-black .ayah-num { color: #FBBF24; }
+    .mushaf-frame.theme-black .surah-banner { background: #141414; color: #FBBF24; border-color: rgba(251,191,36,0.35); }
+    .mushaf-frame.theme-black .meal-body { color: #F1F5F9; }
+
+    /* Theme 3: Dark Emerald */
+    .mushaf-frame.theme-emerald {
+      background: #0B251D;
+      border: 2px solid rgba(251, 191, 36, 0.38);
+      color: #FEFCE8;
+    }
+    .mushaf-frame.theme-emerald .mushaf-meta { color: #FBBF24; border-bottom-color: rgba(251,191,36,0.22); }
+    .mushaf-frame.theme-emerald .mushaf-arabic-body { color: #FEFCE8; }
+    .mushaf-frame.theme-emerald .ayah-num { color: #FBBF24; }
+    .mushaf-frame.theme-emerald .surah-banner { background: rgba(251,191,36,0.12); color: #FBBF24; border-color: rgba(251,191,36,0.3); }
+    .mushaf-frame.theme-emerald .meal-body { color: #E2E8F0; }
+
     .mushaf-frame.scrollable { overflow-y: auto; }
     .mushaf-meta {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; color: var(--gold); font-weight: 700;
-      border-bottom: 1px solid rgba(251,191,36,0.22); padding-bottom: 4px; margin-bottom: 6px;
-      flex-shrink: 0;
+      font-size: 11px; font-weight: 800;
+      border-bottom: 1px solid; padding-bottom: 3px; margin-bottom: 5px; flex-shrink: 0;
     }
     .mushaf-arabic-body {
-      flex: 1;
-      color: #fefce8;
-      text-align: justify;
-      text-align-last: center;
-      line-height: 1.72;
-      overflow: hidden;
+      flex: 1; min-height: 0;
+      text-align: justify; text-align-last: center;
+      line-height: 1.65; overflow: hidden;
     }
-    .mushaf-frame.scrollable .mushaf-arabic-body { overflow: visible; }
-    .ayah-num {
-      display: inline-block; font-size: 0.65em; color: var(--gold);
-      margin: 0 3px; font-family: sans-serif;
-    }
+    .mushaf-frame.scrollable .mushaf-arabic-body { overflow: visible; flex: none; }
+    .ayah-num { display: inline-block; font-size: 0.65em; margin: 0 2px; font-family: sans-serif; font-weight: 700; }
     .surah-banner {
-      display: block; text-align: center; color: var(--gold);
-      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3);
-      border-radius: 8px; padding: 2px 6px; margin: 4px 0; font-size: 0.85em;
+      display: block; text-align: center; border: 1px solid;
+      border-radius: 7px; padding: 1px 6px; margin: 2px 0 4px; font-size: 0.8em; font-weight: 700;
     }
-    .meal-body {
-      flex: 1; overflow-y: auto; text-align: left; direction: ltr;
-      font-size: 13.5px; line-height: 1.55; color: #e2e8f0;
-    }
-    .meal-ayah {
-      padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .meal-ayah b { color: var(--gold); }
+    .meal-body { flex: 1; overflow-y: auto; text-align: left; direction: ltr; font-size: 13.5px; line-height: 1.55; }
+    .meal-ayah { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
 
     @media (orientation: landscape) {
-      .mushaf-frame { height: auto; min-height: 68vh; overflow-y: auto; }
-      .mushaf-arabic-body { font-size: 28px !important; line-height: 1.95 !important; overflow: visible !important; }
+      .mushaf-frame { overflow-y: auto; }
+      .mushaf-arabic-body { font-size: 28px !important; line-height: 1.9 !important; overflow: visible !important; flex: none !important; }
       .meal-body { font-size: 17px !important; }
     }
 
-    /* PDF LIBRARY */
+    /* PDF LIBRARY (Downloaded Highlighting) */
     .pdf-cat { font-size: 12px; font-weight: 800; color: var(--gold); margin: 8px 0 5px; }
     .pdf-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 9px 10px; border-radius: 11px;
       background: rgba(0,0,0,0.22); border: 1px solid var(--border); margin-bottom: 6px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .pdf-item.downloaded {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10b981;
     }
     .pdf-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .pdf-sub { font-size: 10px; color: #6ee7b7; font-weight: 700; margin-top: 2px; }
     .pdf-actions { display: flex; gap: 5px; flex-shrink: 0; }
     .pdf-btn {
       padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
@@ -314,6 +337,7 @@
     }
     .pdf-btn.read { background: var(--gold); color: #022c22; }
     .pdf-btn.dl { background: var(--primary); color: #022c22; }
+    .pdf-btn.del { background: rgba(239,68,68,0.2); color: #fca5a5; }
 
     /* ZIKIR */
     .zikir-active-box {
@@ -339,14 +363,14 @@
 
     /* MODALS */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 100;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100;
       display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-bg.open { display: flex; }
     .modal-box {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; width: 100%; max-width: 440px; max-height: 82vh;
-      display: flex; flex-direction: column; padding: 13px;
+      display: flex; flex-direction: column; padding: 14px;
     }
     .modal-search {
       width: 100%; padding: 8px 10px; border-radius: 9px;
@@ -373,12 +397,12 @@
 
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 560px; height: 60px;
+      width: 100%; max-width: 560px; height: 58px;
       background: #031a14; border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr);
       z-index: 30; padding-bottom: env(safe-area-inset-bottom);
     }
-    @media (orientation: landscape) { nav.bottom-nav { max-width: 100%; height: 48px; } }
+    @media (orientation: landscape) { nav.bottom-nav { max-width: 100%; height: 46px; } }
     body.amoled nav.bottom-nav { background: #000; }
     .nav-btn {
       background: none; border: none; color: var(--muted);
@@ -391,6 +415,21 @@
 </head>
 <body>
   <div id="toast" class="toast"></div>
+
+  <!-- First-Launch Permission Onboarding Modal -->
+  <div id="setupModal" class="modal-bg">
+    <div class="modal-box">
+      <h3 style="margin:0 0 8px;color:var(--gold);font-size:16px;">🕌 Hoş Geldiniz • Hızlı İzin Kurulumu</h3>
+      <div style="font-size:12.5px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">
+        Bildirimlerin kapalı ekranda <b>kesintisiz ve tam vaktinde</b> çalması, Kıble pusulası ve AR kamera için izinleri şimdi tek dokunuşla verebilirsiniz:
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-gold" onclick="grantAllStartupPermissions()">1. Bildirim, Konum ve Kamera İzni Ver</button>
+        <button class="btn" onclick="requestBatteryExemptionUI()">2. Pil Kısıtlamasını Kaldır (Stabil Bildirim)</button>
+        <button class="btn btn-outline" onclick="closeSetupModal()">Tamam, Uygulamaya Geç</button>
+      </div>
+    </div>
+  </div>
 
   <!-- City Modal -->
   <div id="cityModal" class="modal-bg" onclick="if(event.target===this) closeCityModal()">
@@ -477,9 +516,7 @@
         </div>
         <div id="upcomingDini" class="dini-pill" style="display:none;"></div>
       </div>
-
       <div class="prayer-list" id="prayerList"></div>
-
       <div class="daily-quote" id="dailyQuoteBox"></div>
     </section>
 
@@ -554,40 +591,44 @@
         <button id="subPdfBtn" onclick="setLibrarySub('pdf')">📚 PDF Kitaplarım</button>
       </div>
 
-      <!-- Kur'an Mushaf View -->
-      <div id="kuranSubView" style="display:flex;flex-direction:column;flex:1;">
+      <!-- Kur'an Mushaf View (RTL Page Turn + Auto-Fit + 3 Themes) -->
+      <div id="kuranSubView" style="display:flex;flex-direction:column;flex:1;min-height:0;">
         <div class="quran-toolbar">
-          <div style="display:flex;align-items:center;gap:4px;">
-            <button class="q-mini-btn" onclick="changeQuranPage(-1)">◀</button>
-            <button class="q-mini-btn" id="pageIndicatorBtn" onclick="openSurahModal()">S. 1 / 604</button>
-            <button class="q-mini-btn" onclick="changeQuranPage(1)">▶</button>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <button class="q-mini-btn" onclick="changeQuranPage(1)" title="Sonraki Sayfa">◀ İleri</button>
+            <button class="q-mini-btn" id="pageIndicatorBtn" onclick="openSurahModal()">S. 1</button>
+            <button class="q-mini-btn" onclick="changeQuranPage(-1)" title="Önceki Sayfa">Geri ▶</button>
           </div>
-          <div style="display:flex;align-items:center;gap:4px;">
+          <div style="display:flex;align-items:center;gap:3px;">
             <button id="qModeArBtn" class="q-mini-btn active" onclick="setQuranViewMode('ar')">Arapça</button>
             <button id="qModeMealBtn" class="q-mini-btn" onclick="setQuranViewMode('meal')">Meal</button>
           </div>
           <div style="display:flex;align-items:center;gap:3px;">
+            <button class="q-mini-btn" onclick="cycleQuranTheme()" title="Zemin Rengi">🎨</button>
             <button class="q-mini-btn" onclick="zoomQuran(-1)">A-</button>
             <button class="q-mini-btn" onclick="zoomQuran(1)">A+</button>
           </div>
         </div>
 
-        <div id="mushafFrame" class="mushaf-frame">
+        <div id="mushafFrame" class="mushaf-frame theme-cream">
           <div class="mushaf-meta">
             <span id="mushafSurahName">Fâtiha Suresi</span>
-            <span id="mushafJuzInfo">Cüz 1 • Sayfa 1</span>
+            <span id="mushafJuzInfo">Cüz 1 • Sayfa 1 / 604</span>
           </div>
           <div id="mushafArabic" class="arabic-nesih mushaf-arabic-body">Yükleniyor...</div>
           <div id="mushafMeal" class="meal-body" style="display:none;"></div>
         </div>
       </div>
 
-      <!-- Drive PDF Kitapligi -->
-      <div id="pdfSubView" style="display:none;">
+      <!-- Drive PDF Kitapligi (True Offline Download & Highlight) -->
+      <div id="pdfSubView" style="display:none;overflow-y:auto;">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <h3 style="margin:0;">📚 Drive PDF Kitaplığım</h3>
-            <a href="https://drive.google.com/drive/folders/1a_GrMLS8DwC9vX515B_fKeLkC6onJ2RY?usp=sharing" target="_blank" class="pdf-btn dl" style="font-size:10px;">📁 Drive Klasörü</a>
+            <h3 style="margin:0;">📚 PDF Kitaplığım</h3>
+            <a href="https://drive.google.com/drive/folders/1a_GrMLS8DwC9vX515B_fKeLkC6onJ2RY?usp=sharing" target="_blank" class="pdf-btn dl" style="font-size:10px;">📁 Drive</a>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">
+            İndirilen kitaplar <b style="color:#6ee7b7;">yeşil</b> renkli görünür ve <b>internet yokken bile</b> tek dokunuşla açılır.
           </div>
           <div id="pdfLibraryList"></div>
 
@@ -595,7 +636,7 @@
             <div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:5px;">➕ Yeni PDF Kitap Ekle (Drive Linki)</div>
             <div style="display:flex;gap:5px;margin-bottom:5px;">
               <input type="text" id="newPdfTitle" class="text-input" placeholder="Kitap adı..." />
-              <input type="text" id="newPdfUrl" class="text-input" placeholder="Drive paylaşım linki..." />
+              <input type="text" id="newPdfUrl" class="text-input" placeholder="Drive linki..." />
             </div>
             <button class="btn btn-outline" onclick="addCustomPdf()">Kitaplığa Ekle</button>
           </div>
@@ -630,14 +671,13 @@
       </div>
     </section>
 
-    <!-- 5. AYARLAR (UYARILAR + GENEL & CUMA) -->
+    <!-- 5. AYARLAR -->
     <section id="tab-ayarlar" class="tab-panel">
       <div class="sub-tabs">
         <button id="subAlertBtn" class="active" onclick="setSettingsSub('alerts')">🔔 Vakit Uyarıları</button>
-        <button id="subGenBtn" onclick="setSettingsSub('general')">⚙️ Genel & Cuma</button>
+        <button id="subGenBtn" onclick="setSettingsSub('general')">⚙️ Genel & İzinler</button>
       </div>
 
-      <!-- Compact Single-Screen Alerts -->
       <div id="settingsAlertsView">
         <div class="card" style="padding:9px;margin-bottom:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
@@ -657,12 +697,11 @@
         </div>
       </div>
 
-      <!-- General & Cuma & Test Notification -->
-      <div id="settingsGeneralView" style="display:none;">
+      <div id="settingsGeneralView" style="display:none;overflow-y:auto;">
         <div class="card">
-          <h3>🔔 Kapalı Ekran Bildirim Testi</h3>
+          <h3>🔔 Stabil Bildirim Testi (AlarmClock)</h3>
           <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">
-            Butona basıp telefon ekranını kilitleyin; 10 saniye sonra özel sesle bildirim gelecektir.
+            Butona basıp ekranı kilitleyin; 10 saniye sonra Android tam alarm motoruyla özel ses çalarak bildirim gelir.
           </div>
           <div class="btn-row">
             <button class="btn btn-outline" onclick="sendTestNotif10s('pre')">⏳ 10 sn Öncesi Test</button>
@@ -685,14 +724,18 @@
         </div>
 
         <div class="card">
-          <h3>⚙️ Görünüm & İzinler</h3>
+          <h3>⚙️ İzinler & Görünüm</h3>
+          <div class="row">
+            <div><strong style="font-size:13px;">İzinleri Yeniden İste</strong></div>
+            <button class="btn" style="width:auto;padding:6px 12px;" onclick="grantAllStartupPermissions()">İzinleri Aç</button>
+          </div>
+          <div class="row">
+            <div><strong style="font-size:13px;">Pil Kısıtlamasını Kaldır</strong><div style="font-size:10.5px;color:var(--muted);">Arka plan bildirimlerinin kesilmemesi için</div></div>
+            <button class="btn btn-outline" style="width:auto;padding:6px 10px;" onclick="requestBatteryExemptionUI()">Ayarla</button>
+          </div>
           <div class="row">
             <div><strong style="font-size:13px;">AMOLED Siyah Tema</strong></div>
             <label class="switch"><input type="checkbox" id="amoledToggle" onchange="toggleAmoled()"><span class="slider"></span></label>
-          </div>
-          <div class="row">
-            <div><strong style="font-size:13px;">Bildirim İzni</strong></div>
-            <button class="btn" style="width:auto;padding:6px 12px;" onclick="enableNotifications()">İzin Ver</button>
           </div>
           <div class="row">
             <div style="width:100%;">
@@ -735,21 +778,14 @@
       ["Günün Ayeti • Ankebût 45", "Muhakkak ki namaz, hayâsızlıktan ve kötülükten alıkoyar."]
     ];
 
-    // 2026-2027 Diyanet Dini Gunler
     const DINI_GUNLER = [
-      ["2026-12-21", "Regaip Kandili"],
-      ["2027-01-05", "Miraç Kandili"],
-      ["2027-01-23", "Berat Kandili"],
-      ["2027-02-08", "Ramazan Başlangıcı"],
-      ["2027-03-05", "Kadir Gecesi"],
-      ["2027-03-10", "Ramazan Bayramı"],
-      ["2027-05-17", "Kurban Bayramı"],
-      ["2027-06-06", "Hicri Yılbaşı"],
-      ["2027-06-15", "Aşure Günü"],
-      ["2027-08-14", "Mevlid Kandili"]
+      ["2026-12-21", "Regaip Kandili"], ["2027-01-05", "Miraç Kandili"],
+      ["2027-01-23", "Berat Kandili"], ["2027-02-08", "Ramazan Başlangıcı"],
+      ["2027-03-05", "Kadir Gecesi"], ["2027-03-10", "Ramazan Bayramı"],
+      ["2027-05-17", "Kurban Bayramı"], ["2027-06-06", "Hicri Yılbaşı"],
+      ["2027-06-15", "Aşure Günü"], ["2027-08-14", "Mevlid Kandili"]
     ];
 
-    // Preloaded Google Drive PDF Library from user's shared folder
     const DEFAULT_PDFS = [
       { cat: "Dua & Evrad", title: "Dua Ufku", id: "1NsWmJqWaHcf82U1abyaOMn45Ro6-bdO6" },
       { cat: "Dua & Evrad", title: "Dua Eden Sineler (Yakaran Gönüller)", id: "1goZMzt-PhojNEO79NdmMhpLYmt31PeV8" },
@@ -766,7 +802,6 @@
       { cat: "Sarı Risaleler", title: "Kader Risalesi", id: "1IuCJTK3hW9KJpHg_2nxq4b7dJyGhQx80" }
     ];
 
-    // Standard Medine Mushafi Surah starting pages (1-604)
     const SURAHS = [
       [1,"Fâtiha",1],[2,"Bakara",2],[3,"Âl-i İmrân",50],[4,"Nisâ",77],[5,"Mâide",106],[6,"En'âm",128],
       [7,"A'râf",151],[8,"Enfâl",177],[9,"Tevbe",187],[10,"Yûnus",208],[11,"Hûd",221],[12,"Yûsuf",235],
@@ -890,14 +925,20 @@
       Isha: { 0: true, 15: false, 30: false, 45: false }
     };
 
+    const QURAN_THEMES = ["theme-cream", "theme-black", "theme-emerald"];
+    const QURAN_THEME_NAMES = ["Mushaf Krem (Siyah Yazı)", "Siyah Zemin (Beyaz Yazı)", "Koyu Zümrüt"];
+
     let selectedPlate = Number(localStorage.getItem("ezan_plate")) || 56;
     let alertPrefs = JSON.parse(localStorage.getItem("ezan_per_prayer_alerts") || "null") || DEFAULT_ALERTS;
     let calOffset = Number(localStorage.getItem("ezan_cal_offset") || 0);
     let cumaSilentEnabled = localStorage.getItem("ezan_cuma_silent") === "1";
     let quranPage = Number(localStorage.getItem("ezan_quran_page")) || 1;
     let quranViewMode = "ar";
-    let quranZoomStep = 0; // 0 = auto-fit single screen; >0 or <0 manual zoom
+    let quranZoomStep = 0;
+    let quranThemeIdx = Number(localStorage.getItem("ezan_quran_theme") || 0);
     let customPdfs = JSON.parse(localStorage.getItem("ezan_custom_pdfs") || "[]");
+    let downloadedPdfIds = new Set();
+    let downloadingPdfIds = new Set();
 
     let zikirState = JSON.parse(localStorage.getItem("ezan_zikir_state") || "null") || {
       tr: "Yâ Latîf", ar: "يَا لَطِيفُ", meaning: "Lütfu ve ihsanı bol olan", target: 129, count: 0, custom: false
@@ -905,18 +946,15 @@
 
     let currentTimings = null;
     let userLat = null, userLng = null;
-    let qiblaBearing = 180;
-    let currentHeading = 0;
+    let qiblaBearing = 180, currentHeading = 0;
     let qiblaMode = "compass";
-    let sensorActive = false;
-    let gotAbsoluteWebEvent = false;
-    let nativeCompassListener = null;
-    let cameraStream = null;
+    let sensorActive = false, nativeCompassListener = null, cameraStream = null;
     let leafletMap = null, mapLine = null, mapMarker = null;
     let firedAlerts = new Set();
 
     const Cap = window.Capacitor;
-    const LocalNotif = Cap && Cap.Plugins && Cap.Plugins.LocalNotifications ? Cap.Plugins.LocalNotifications : null;
+    const PrayerAlarm = Cap && Cap.Plugins && Cap.Plugins.PrayerAlarm ? Cap.Plugins.PrayerAlarm : null;
+    const PdfManager = Cap && Cap.Plugins && Cap.Plugins.PdfManager ? Cap.Plugins.PdfManager : null;
     const CumaSilent = Cap && Cap.Plugins && Cap.Plugins.CumaSilent ? Cap.Plugins.CumaSilent : null;
     const NativeCompass = Cap && Cap.Plugins && Cap.Plugins.NativeCompass ? Cap.Plugins.NativeCompass : null;
 
@@ -925,13 +963,48 @@
       t.innerHTML = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.style.display = "none", 4200);
+      window._toastTimer = setTimeout(() => t.style.display = "none", 4000);
     }
     function showEzanDuaToast(title) {
       showToast(`${title}<div class="arabic-nesih" style="font-size:17px;color:#fef3c7;margin-top:4px;font-weight:400;">${EZAN_DUASI_AR}</div>`);
     }
     function openDuaModal() { document.getElementById("duaModal").classList.add("open"); }
     function closeDuaModal() { document.getElementById("duaModal").classList.remove("open"); }
+
+    // First-Launch Permission Flow
+    async function checkStartupPermissions() {
+      if (localStorage.getItem("ezan_v5_setup_done") === "1") return;
+      if (PrayerAlarm) {
+        try {
+          const st = await PrayerAlarm.checkPermissions();
+          if (!st.notifications || !st.location || !st.batteryOptimizationIgnored) {
+            document.getElementById("setupModal").classList.add("open");
+            return;
+          }
+        } catch(e) {}
+      }
+    }
+    async function grantAllStartupPermissions() {
+      if (PrayerAlarm) {
+        await PrayerAlarm.requestStartupPermissions();
+        showToast("İzin pencereleri açıldı, lütfen onaylayın.");
+      } else if ("Notification" in window) {
+        await Notification.requestPermission();
+      }
+      scheduleAllNativeAlarms();
+    }
+    async function requestBatteryExemptionUI() {
+      if (PrayerAlarm) {
+        await PrayerAlarm.requestBatteryExemption();
+      } else {
+        showToast("Pil ayarı yalnızca APK sürümünde açılır.");
+      }
+    }
+    function closeSetupModal() {
+      localStorage.setItem("ezan_v5_setup_done", "1");
+      document.getElementById("setupModal").classList.remove("open");
+      scheduleAllNativeAlarms();
+    }
 
     function playPreChime() {
       try {
@@ -962,84 +1035,83 @@
       if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 400]);
     }
 
-    // Native Android Notification Channels (Distinct WAV sounds when screen is locked!)
-    async function initNotificationChannels() {
-      if (!LocalNotif || !LocalNotif.createChannel) return;
-      try {
-        await LocalNotif.createChannel({
-          id: "pre_vakit_ch",
-          name: "Vakit Öncesi Hatırlatma (15/30/45 dk)",
-          description: "Vakit girmeden önceki kısa hatırlatma sesi",
-          sound: "pre_alert.wav",
-          importance: 4,
-          vibration: true
+    // Native Exact Alarm Scheduling (AlarmManager.setAlarmClock)
+    async function scheduleAllNativeAlarms() {
+      if (!PrayerAlarm || !currentTimings) return;
+      const now = new Date();
+      const alarms = [];
+      let nid = 200;
+      PRAYER_META.forEach(p => {
+        const prefs = alertPrefs[p.key];
+        if (!prefs) return;
+        const [hh, mm] = currentTimings[p.key].split(":").map(Number);
+        const base = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+        [0, 15, 30, 45].forEach(min => {
+          if (!prefs[min]) return;
+          const fireAt = new Date(base.getTime() - min * 60000);
+          if (fireAt > now) {
+            const pName = getPrayerLabel(p);
+            const isExact = min === 0;
+            alarms.push({
+              id: nid++,
+              at: fireAt.getTime(),
+              isExact,
+              title: isExact ? `🕌 ${pName} Vakti Girdi` : `⏳ ${pName} Vaktine ${min} dk`,
+              body: isExact ? `${pName} vakti girdi.` : `${pName} vaktine ${min} dakika kaldı.`,
+              bigBody: isExact ? `${pName} vakti girdi.\n\n${EZAN_DUASI_AR}` : ""
+            });
+          }
         });
-        await LocalNotif.createChannel({
-          id: "exact_vakit_ch",
-          name: "Tam Vakit Bildirimi",
-          description: "Namaz vakti girdiğinde çalan melodi ve Ezan Duası",
-          sound: "exact_alert.wav",
-          importance: 5,
-          vibration: true
-        });
-      } catch(e) {}
+      });
+      try { await PrayerAlarm.scheduleAlarms({ alarms }); } catch(e) {}
     }
 
     async function sendTestNotif10s(type) {
-      if (!LocalNotif) {
-        showToast("Test bildirimi APK kurulumunda çalışır. Ses önizlemesi çalınıyor...");
+      if (!PrayerAlarm) {
+        showToast("Test bildirimi APK sürümünde çalışır.");
         if (type === "exact") playExactChime(); else playPreChime();
         return;
       }
-      await initNotificationChannels();
-      const fireAt = new Date(Date.now() + 10000);
-      await LocalNotif.schedule({
-        notifications: [{
-          id: type === "exact" ? 9901 : 9902,
-          channelId: type === "exact" ? "exact_vakit_ch" : "pre_vakit_ch",
-          sound: type === "exact" ? "exact_alert.wav" : "pre_alert.wav",
-          title: type === "exact" ? "🕌 Test: Namaz Vakti Girdi" : "⏳ Test: Vakte 15 dk Kaldı",
-          body: type === "exact" ? "Tam vakit özel sesiyle bildirim testi." : "Vakit öncesi kısa hatırlatma sesi testi.",
-          largeBody: type === "exact" ? "Tam vakit özel sesiyle bildirim testi.\n\n" + EZAN_DUASI_AR : undefined,
-          schedule: { at: fireAt }
+      const isExact = type === "exact";
+      await PrayerAlarm.scheduleAlarms({
+        alarms: [{
+          id: isExact ? 9901 : 9902,
+          at: Date.now() + 10000,
+          isExact,
+          title: isExact ? "🕌 Test: Namaz Vakti Girdi" : "⏳ Test: Vakte 15 dk Kaldı",
+          body: isExact ? "Tam vakit özel sesiyle bildirim testi." : "Vakit öncesi kısa hatırlatma testi.",
+          bigBody: isExact ? "Tam vakit özel sesiyle bildirim testi.\n\n" + EZAN_DUASI_AR : ""
         }]
       });
-      showToast("⏱️ 10 saniye sonraya kuruldu! Şimdi ekranı kilitleyebilirsiniz.");
+      showToast("⏱️ 10 sn sonraya tam alarm kuruldu! Ekranı kilitleyebilirsiniz.");
     }
 
-    // Hijri Date, Upcoming Dini Gun, Daily Quote
     function renderDatesAndQuote() {
       const now = new Date();
       document.getElementById("todayDate").textContent = now.toLocaleDateString("tr-TR", {
         weekday: "long", day: "numeric", month: "long", year: "numeric"
       });
       try {
-        const hijri = new Intl.DateTimeFormat("tr-TR-u-ca-islamic-umalqura", {
+        document.getElementById("hijriDate").textContent = new Intl.DateTimeFormat("tr-TR-u-ca-islamic-umalqura", {
           day: "numeric", month: "long", year: "numeric"
         }).format(now);
-        document.getElementById("hijriDate").textContent = hijri;
       } catch(e) {}
-
-      // Upcoming Dini Gun
-      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       for (const [dStr, label] of DINI_GUNLER) {
-        const dt = new Date(dStr + "T00:00:00").getTime();
-        const diffDays = Math.round((dt - todayMidnight) / 86400000);
-        if (diffDays >= 0) {
+        const diff = Math.round((new Date(dStr + "T00:00:00").getTime() - todayMid) / 86400000);
+        if (diff >= 0) {
           const pill = document.getElementById("upcomingDini");
           pill.style.display = "inline-block";
-          pill.textContent = diffDays === 0 ? `✨ Bugün: ${label}` : `🌙 ${label}'ne ${diffDays} gün kaldı`;
+          pill.textContent = diff === 0 ? `✨ Bugün: ${label}` : `🌙 ${label}'ne ${diff} gün kaldı`;
           break;
         }
       }
-
-      // Daily Quote
-      const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-      const q = DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length];
+      const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      const q = DAILY_QUOTES[doy % DAILY_QUOTES.length];
       document.getElementById("dailyQuoteBox").innerHTML = `<strong>📖 ${q[0]}</strong>${q[1]}`;
     }
 
-    // City Modal
+    // Cities & Prayer Times
     function openCityModal() { document.getElementById("cityModal").classList.add("open"); document.getElementById("citySearch").value = ""; filterCities(); }
     function closeCityModal() { document.getElementById("cityModal").classList.remove("open"); }
     function filterCities() {
@@ -1048,7 +1120,6 @@
         c[1].toLocaleLowerCase("tr-TR").includes(q) || String(c[0]).includes(q)
       ).map(c => `<button class="list-opt ${c[0] === selectedPlate ? 'active' : ''}" onclick="selectCity(${c[0]}); closeCityModal();"><span>${String(c[0]).padStart(2,'0')} - ${c[1]}</span></button>`).join("");
     }
-
     function selectCity(plate) {
       selectedPlate = plate;
       localStorage.setItem("ezan_plate", plate);
@@ -1058,11 +1129,10 @@
       if (userLat === null) updateQiblaMath(c[2], c[3], c[1]);
       loadPrayerTimes(c);
     }
-
     function computeOfflineTimings(lat, lng) {
       const now = new Date();
-      const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-      const B = (2 * Math.PI / 365) * (dayOfYear - 81);
+      const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      const B = (2 * Math.PI / 365) * (doy - 81);
       const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
       const decl = 23.45 * Math.sin(B) * Math.PI / 180;
       const latR = lat * Math.PI / 180;
@@ -1076,23 +1146,13 @@
         Maghrib: fmt(solarNoon + ha(-0.833) + 0.08), Isha: fmt(solarNoon + ha(-17))
       };
     }
-
     async function loadPrayerTimes(city) {
       const [plate, name, lat, lng] = city;
       const cacheKey = `ezan_cache_${plate}_${new Date().toISOString().slice(0,10)}`;
       const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        currentTimings = JSON.parse(cached);
-        document.getElementById("sourceBadge").textContent = "Diyanet";
-      } else {
-        currentTimings = computeOfflineTimings(lat, lng);
-        document.getElementById("sourceBadge").textContent = "Çevrimdışı";
-      }
-      renderPrayerList();
-      syncWidget(name);
-      scheduleAllNativeNotifications();
-      scheduleCumaIfNeeded();
-
+      if (cached) { currentTimings = JSON.parse(cached); document.getElementById("sourceBadge").textContent = "Diyanet"; }
+      else { currentTimings = computeOfflineTimings(lat, lng); document.getElementById("sourceBadge").textContent = "Çevrimdışı"; }
+      renderPrayerList(); syncWidget(name); scheduleAllNativeAlarms(); scheduleCumaIfNeeded();
       try {
         const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lng}&method=13`);
         const data = await res.json();
@@ -1104,26 +1164,18 @@
           };
           localStorage.setItem(cacheKey, JSON.stringify(currentTimings));
           document.getElementById("sourceBadge").textContent = "Diyanet Canlı";
-          renderPrayerList();
-          syncWidget(name);
-          scheduleAllNativeNotifications();
-          scheduleCumaIfNeeded();
+          renderPrayerList(); syncWidget(name); scheduleAllNativeAlarms(); scheduleCumaIfNeeded();
         }
       } catch(e) {}
     }
-
     function syncWidget(cityName) {
       if (!CumaSilent || !CumaSilent.updateWidget || !currentTimings) return;
       CumaSilent.updateWidget({
-        city: cityName,
-        fajr: currentTimings.Fajr, sunrise: currentTimings.Sunrise,
-        dhuhr: currentTimings.Dhuhr, asr: currentTimings.Asr,
-        maghrib: currentTimings.Maghrib, isha: currentTimings.Isha
+        city: cityName, fajr: currentTimings.Fajr, sunrise: currentTimings.Sunrise,
+        dhuhr: currentTimings.Dhuhr, asr: currentTimings.Asr, maghrib: currentTimings.Maghrib, isha: currentTimings.Isha
       }).catch(()=>{});
     }
-
     function getPrayerLabel(p) { return (new Date().getDay() === 5 && p.key === "Dhuhr") ? "Cuma" : p.label; }
-
     function renderPrayerList() {
       if (!currentTimings) return;
       const next = getNextPrayer();
@@ -1134,7 +1186,6 @@
         </div>
       `).join("");
     }
-
     function getNextPrayer() {
       if (!currentTimings) return null;
       const now = new Date();
@@ -1146,7 +1197,6 @@
       const [hh, mm] = currentTimings.Fajr.split(":").map(Number);
       return { ...PRAYER_META[0], target: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, hh, mm, 0) };
     }
-
     function tick() {
       if (!currentTimings) return;
       const next = getNextPrayer();
@@ -1158,7 +1208,7 @@
       checkWebAlerts(next, diffSec);
     }
 
-    // ALERTS
+    // Alerts UI
     function renderPerPrayerAlerts() {
       document.getElementById("perPrayerAlerts").innerHTML = PRAYER_META.map(p => {
         const prefs = alertPrefs[p.key] || { 0: false, 15: false, 30: false, 45: false };
@@ -1176,15 +1226,13 @@
         `;
       }).join("");
     }
-
     function togglePrayerAlert(key, min) {
       if (!alertPrefs[key]) alertPrefs[key] = { 0: false, 15: false, 30: false, 45: false };
       alertPrefs[key][min] = !alertPrefs[key][min];
       localStorage.setItem("ezan_per_prayer_alerts", JSON.stringify(alertPrefs));
       renderPerPrayerAlerts();
-      scheduleAllNativeNotifications();
+      scheduleAllNativeAlarms();
     }
-
     function checkWebAlerts(next, diffSec) {
       const prefs = alertPrefs[next.key];
       if (!prefs) return;
@@ -1200,60 +1248,10 @@
       });
     }
 
-    async function scheduleAllNativeNotifications() {
-      if (!LocalNotif || !currentTimings) return;
-      try {
-        await initNotificationChannels();
-        const pending = await LocalNotif.getPending();
-        if (pending.notifications && pending.notifications.length) {
-          await LocalNotif.cancel({ notifications: pending.notifications });
-        }
-        const now = new Date();
-        const notifs = [];
-        let nid = 100;
-        PRAYER_META.forEach(p => {
-          const prefs = alertPrefs[p.key];
-          if (!prefs) return;
-          const [hh, mm] = currentTimings[p.key].split(":").map(Number);
-          const base = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
-          [0, 15, 30, 45].forEach(min => {
-            if (!prefs[min]) return;
-            const fireAt = new Date(base.getTime() - min * 60000);
-            if (fireAt > now) {
-              const pName = getPrayerLabel(p);
-              const isExact = min === 0;
-              notifs.push({
-                id: nid++,
-                channelId: isExact ? "exact_vakit_ch" : "pre_vakit_ch",
-                sound: isExact ? "exact_alert.wav" : "pre_alert.wav",
-                title: isExact ? `🕌 ${pName} Vakti Girdi` : `⏳ ${pName} Vaktine ${min} dk`,
-                body: isExact ? `${pName} vakti girdi.` : `${pName} vaktine ${min} dakika kaldı.`,
-                largeBody: isExact ? `${pName} vakti girdi.\n\n${EZAN_DUASI_AR}` : undefined,
-                schedule: { at: fireAt }
-              });
-            }
-          });
-        });
-        if (notifs.length) await LocalNotif.schedule({ notifications: notifs });
-      } catch(e) {}
-    }
-
-    async function enableNotifications() {
-      if (LocalNotif) {
-        const res = await LocalNotif.requestPermissions();
-        await initNotificationChannels();
-        showToast(res.display === "granted" ? "Bildirim izni verildi!" : "Bildirim izni reddedildi.");
-        scheduleAllNativeNotifications();
-      } else if ("Notification" in window) {
-        const p = await Notification.requestPermission();
-        showToast(p === "granted" ? "Bildirim izni verildi!" : "Bildirim izni reddedildi.");
-      }
-    }
-
-    // CUMA SILENT
+    // Cuma Silent
     async function requestDndPermission() {
       if (CumaSilent) await CumaSilent.requestPermission();
-      else showToast("Bu özellik APK sürümünde çalışır.");
+      else showToast("APK sürümünde çalışır.");
     }
     async function toggleCumaSilent() {
       cumaSilentEnabled = document.getElementById("cumaSilentToggle").checked;
@@ -1280,7 +1278,7 @@
       try { await CumaSilent.scheduleCumaSilent({ startMs: start.getTime(), endMs: end.getTime() }); } catch(e) {}
     }
 
-    // QIBLA (Native Hardware Compass)
+    // QIBLA
     function updateQiblaMath(lat, lng, label) {
       const kLat = 21.4225 * Math.PI / 180, kLng = 39.8262 * Math.PI / 180;
       const uLat = lat * Math.PI / 180, uLng = lng * Math.PI / 180;
@@ -1319,14 +1317,6 @@
         showToast("GPS güncellendi!");
       }, () => showToast("GPS izni verilmedi."), { enableHighAccuracy: true, timeout: 10000 });
     }
-    function onWebOrientationAbsolute(e) {
-      if (e.alpha === null) return;
-      gotAbsoluteWebEvent = true;
-      currentHeading = (360 - e.alpha + 5.5 + calOffset + 360) % 360;
-      sensorActive = true;
-      document.getElementById("sensorStatus").textContent = "🟢 Web Pusula Aktif";
-      updateCompassUI();
-    }
     async function startSensors() {
       const c = CITIES.find(x => x[0] === selectedPlate);
       const lat = userLat ?? c[2], lng = userLng ?? c[3];
@@ -1343,7 +1333,13 @@
           return;
         } catch(e) {}
       }
-      window.addEventListener("deviceorientationabsolute", onWebOrientationAbsolute, true);
+      window.addEventListener("deviceorientationabsolute", e => {
+        if (e.alpha === null) return;
+        currentHeading = (360 - e.alpha + 5.5 + calOffset + 360) % 360;
+        sensorActive = true;
+        document.getElementById("sensorStatus").textContent = "🟢 Web Pusula Aktif";
+        updateCompassUI();
+      }, true);
     }
     function updateCompassUI() {
       const h = Math.round(currentHeading);
@@ -1382,14 +1378,26 @@
     }
     function stopCamera() { if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; } }
 
-    // KUR'AN-I KERIM (MUSHAF PAGE 1-604 FIT-TO-SCREEN + MEAL SUBTAB)
+    // KUR'AN-I KERIM (SINGLE-SCREEN BINARY-SEARCH FIT + RTL SWIPE + 3 THEMES)
+    function applyQuranTheme() {
+      const frame = document.getElementById("mushafFrame");
+      QURAN_THEMES.forEach(t => frame.classList.remove(t));
+      frame.classList.add(QURAN_THEMES[quranThemeIdx]);
+    }
+    function cycleQuranTheme() {
+      quranThemeIdx = (quranThemeIdx + 1) % QURAN_THEMES.length;
+      localStorage.setItem("ezan_quran_theme", quranThemeIdx);
+      applyQuranTheme();
+      showToast("🎨 " + QURAN_THEME_NAMES[quranThemeIdx]);
+    }
+
     function setLibrarySub(sub) {
       document.getElementById("subKuranBtn").classList.toggle("active", sub === "kuran");
       document.getElementById("subPdfBtn").classList.toggle("active", sub === "pdf");
       document.getElementById("kuranSubView").style.display = sub === "kuran" ? "flex" : "none";
       document.getElementById("pdfSubView").style.display = sub === "pdf" ? "block" : "none";
       if (sub === "kuran") loadQuranPage(quranPage);
-      else renderPdfLibrary();
+      else refreshDownloadedPdfs();
     }
 
     function setQuranViewMode(mode) {
@@ -1405,6 +1413,7 @@
       const next = Math.max(1, Math.min(604, quranPage + delta));
       if (next !== quranPage) {
         quranPage = next;
+        quranZoomStep = 0; // Reset zoom on page turn so every new page fits 100% single screen!
         localStorage.setItem("ezan_quran_page", quranPage);
         loadQuranPage(quranPage);
       }
@@ -1412,65 +1421,78 @@
 
     function zoomQuran(delta) {
       quranZoomStep = Math.max(-3, Math.min(6, quranZoomStep + delta));
-      if (quranViewMode === "ar") {
-        fitMushafText();
-      } else {
-        document.getElementById("mushafMeal").style.fontSize = `${13.5 + quranZoomStep * 1.5}px`;
-      }
+      if (quranViewMode === "ar") fitMushafText();
+      else document.getElementById("mushafMeal").style.fontSize = `${13.5 + quranZoomStep * 1.5}px`;
     }
 
+    // Exact binary-search font fitter so every Mushaf page fits 100% inside single screen without scroll
     function fitMushafText() {
       const frame = document.getElementById("mushafFrame");
       const body = document.getElementById("mushafArabic");
       if (!frame || !body || quranViewMode !== "ar") return;
-
-      // Landscape automatically enlarges & scrolls comfortably
       if (window.innerWidth > window.innerHeight) {
         frame.classList.add("scrollable");
         return;
       }
-
       if (quranZoomStep > 0) {
         frame.classList.add("scrollable");
-        const base = Number(body.dataset.fitSize || 19);
+        const base = Number(body.dataset.fitSize || 18);
         body.style.fontSize = `${base + quranZoomStep * 2.5}px`;
+        body.style.lineHeight = "1.75";
         return;
       }
 
-      // Auto-fit single page vertically without scrolling
       frame.classList.remove("scrollable");
-      const maxH = frame.clientHeight - 38;
-      if (maxH <= 80) return;
+      const availH = body.clientHeight;
+      if (availH < 100) return;
 
-      let size = 28;
-      body.style.lineHeight = "1.68";
-      body.style.fontSize = size + "px";
-      while (body.scrollHeight > maxH && size > 11.5) {
-        size -= 0.5;
-        body.style.fontSize = size + "px";
+      let low = 10, high = 34, best = 14;
+      body.style.lineHeight = "1.62";
+      for (let i = 0; i < 12; i++) {
+        const mid = (low + high) / 2;
+        body.style.fontSize = mid + "px";
+        if (body.scrollHeight <= availH) {
+          best = mid;
+          low = mid;
+        } else {
+          high = mid;
+        }
       }
-      body.dataset.fitSize = size;
-      if (quranZoomStep < 0) {
-        body.style.fontSize = Math.max(11, size + quranZoomStep * 1.5) + "px";
-      }
+      body.dataset.fitSize = best.toFixed(1);
+      const finalSize = quranZoomStep < 0 ? Math.max(10, best + quranZoomStep * 1.5) : best;
+      body.style.fontSize = finalSize.toFixed(1) + "px";
     }
 
-    window.addEventListener("resize", () => {
-      if (document.getElementById("tab-kuran").classList.contains("active")) {
-        setTimeout(fitMushafText, 120);
+    // RTL Touch Swipe on Mushaf Frame (Swipe Right = Next Page +1, Swipe Left = Prev Page -1)
+    let touchStartX = 0;
+    document.getElementById("mushafFrame").addEventListener("touchstart", e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.getElementById("mushafFrame").addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 55) {
+        if (dx > 0) changeQuranPage(1);  // Swiping right turns page forward (RTL Mushaf)
+        else changeQuranPage(-1);        // Swiping left goes back
       }
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      if (document.getElementById("tab-kuran").classList.contains("active")) setTimeout(fitMushafText, 120);
     });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (document.getElementById("tab-kuran").classList.contains("active")) fitMushafText();
+      });
+    }
 
     async function loadQuranPage(page) {
-      document.getElementById("pageIndicatorBtn").textContent = `S. ${page} / 604`;
+      document.getElementById("pageIndicatorBtn").textContent = `S. ${page}`;
       const arEl = document.getElementById("mushafArabic");
       const mealEl = document.getElementById("mushafMeal");
-      const cacheKey = `quran_page_v4_${page}`;
+      const cacheKey = `quran_page_v5_${page}`;
       const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        renderQuranPageData(JSON.parse(cached), page);
-        return;
-      }
+      if (cached) { renderQuranPageData(JSON.parse(cached), page); return; }
+
       arEl.textContent = "Sayfa yükleniyor...";
       mealEl.textContent = "Meal yükleniyor...";
       try {
@@ -1480,12 +1502,8 @@
         ]);
         if (arRes?.data?.ayahs && trRes?.data?.ayahs) {
           const payload = {
-            ar: arRes.data.ayahs.map(a => ({
-              n: a.numberInSurah, t: a.text, s: a.surah.number, sn: a.surah.englishName, j: a.juz
-            })),
-            tr: trRes.data.ayahs.map(a => ({
-              n: a.numberInSurah, t: a.text, s: a.surah.number
-            }))
+            ar: arRes.data.ayahs.map(a => ({ n: a.numberInSurah, t: a.text, s: a.surah.number, sn: a.surah.englishName, j: a.juz })),
+            tr: trRes.data.ayahs.map(a => ({ n: a.numberInSurah, t: a.text, s: a.surah.number }))
           };
           try { localStorage.setItem(cacheKey, JSON.stringify(payload)); } catch(e) {}
           renderQuranPageData(payload, page);
@@ -1499,7 +1517,7 @@
       const first = data.ar[0];
       const surahObj = SURAHS.find(x => x[0] === first.s);
       document.getElementById("mushafSurahName").textContent = surahObj ? `${surahObj[1]} Suresi` : first.sn;
-      document.getElementById("mushafJuzInfo").textContent = `Cüz ${first.j} • Sayfa ${page}`;
+      document.getElementById("mushafJuzInfo").textContent = `Cüz ${first.j} • Sayfa ${page} / 604`;
 
       let arHtml = "";
       let lastSurah = -1;
@@ -1524,7 +1542,7 @@
         mealHtml += `<div class="meal-ayah"><b>${a.n}.</b> ${a.t}</div>`;
       });
       document.getElementById("mushafMeal").innerHTML = mealHtml;
-      setTimeout(fitMushafText, 60);
+      requestAnimationFrame(() => setTimeout(fitMushafText, 40));
     }
 
     function openSurahModal() {
@@ -1537,10 +1555,9 @@
     function jumpToPageInput() {
       const p = Number(document.getElementById("jumpPageInput").value);
       if (p >= 1 && p <= 604) {
-        quranPage = p;
+        quranPage = p; quranZoomStep = 0;
         localStorage.setItem("ezan_quran_page", quranPage);
-        loadQuranPage(quranPage);
-        closeSurahModal();
+        loadQuranPage(quranPage); closeSurahModal();
       }
     }
     function filterSurahs() {
@@ -1548,14 +1565,23 @@
       document.getElementById("surahListScroll").innerHTML = SURAHS.filter(s =>
         s[1].toLocaleLowerCase("tr-TR").includes(q) || String(s[0]).includes(q)
       ).map(s => `
-        <button class="list-opt" onclick="quranPage=${s[2]}; localStorage.setItem('ezan_quran_page',${s[2]}); loadQuranPage(${s[2]}); closeSurahModal();">
-          <span>${s[0]}. ${s[1]} Suresi</span>
-          <span class="esma-badge">S. ${s[2]}</span>
+        <button class="list-opt" onclick="quranPage=${s[2]}; quranZoomStep=0; localStorage.setItem('ezan_quran_page',${s[2]}); loadQuranPage(${s[2]}); closeSurahModal();">
+          <span>${s[0]}. ${s[1]} Suresi</span><span class="esma-badge">S. ${s[2]}</span>
         </button>
       `).join("");
     }
 
-    // PDF LIBRARY
+    // PDF LIBRARY (TRUE OFFLINE DOWNLOAD + GREEN HIGHLIGHT)
+    async function refreshDownloadedPdfs() {
+      if (PdfManager) {
+        try {
+          const res = await PdfManager.listDownloaded();
+          downloadedPdfIds = new Set(res.ids || []);
+        } catch(e) {}
+      }
+      renderPdfLibrary();
+    }
+
     function renderPdfLibrary() {
       const all = [...DEFAULT_PDFS, ...customPdfs];
       const cats = [...new Set(all.map(x => x.cat || "Eklediklerim"))];
@@ -1563,20 +1589,78 @@
       cats.forEach(cat => {
         html += `<div class="pdf-cat">📂 ${cat}</div>`;
         all.filter(x => (x.cat || "Eklediklerim") === cat).forEach(book => {
+          const safeId = book.id || ("custom_" + btoa(book.title).replace(/[^a-zA-Z0-9]/g, "").slice(0, 12));
+          const isDl = downloadedPdfIds.has(safeId);
+          const isBusy = downloadingPdfIds.has(safeId);
           const viewUrl = book.id ? `https://drive.google.com/file/d/${book.id}/view` : book.url;
-          const dlUrl = book.id ? `https://drive.google.com/uc?export=download&id=${book.id}` : book.url;
-          html += `
-            <div class="pdf-item">
-              <div class="pdf-title">📄 ${book.title}</div>
-              <div class="pdf-actions">
-                <a class="pdf-btn read" href="${viewUrl}" target="_blank">Oku</a>
-                <a class="pdf-btn dl" href="${dlUrl}" target="_blank">İndir</a>
+
+          if (isDl) {
+            html += `
+              <div class="pdf-item downloaded">
+                <div style="cursor:pointer;flex:1;" onclick="openOfflinePdf('${safeId}')">
+                  <div class="pdf-title">📗 ${book.title}</div>
+                  <div class="pdf-sub">✅ İndirildi • İnternetsiz Açılır</div>
+                </div>
+                <div class="pdf-actions">
+                  <button class="pdf-btn dl" onclick="openOfflinePdf('${safeId}')">Oku</button>
+                  <button class="pdf-btn del" onclick="deleteOfflinePdf('${safeId}')" title="Cihazdan Sil">🗑️</button>
+                </div>
               </div>
-            </div>
-          `;
+            `;
+          } else {
+            html += `
+              <div class="pdf-item">
+                <div class="pdf-title">📄 ${book.title}</div>
+                <div class="pdf-actions">
+                  <a class="pdf-btn read" href="${viewUrl}" target="_blank">Online</a>
+                  <button class="pdf-btn dl" onclick="downloadOfflinePdf('${safeId}', '${book.id || ''}', '${book.url || ''}')" ${isBusy ? 'disabled' : ''}>
+                    ${isBusy ? 'İniyor...' : '⬇️ İndir'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }
         });
       });
       document.getElementById("pdfLibraryList").innerHTML = html;
+    }
+
+    async function downloadOfflinePdf(safeId, driveId, customUrl) {
+      if (!PdfManager) {
+        const dlUrl = driveId ? `https://drive.google.com/uc?export=download&id=${driveId}` : customUrl;
+        window.open(dlUrl, "_blank");
+        return;
+      }
+      downloadingPdfIds.add(safeId);
+      renderPdfLibrary();
+      showToast("⬇️ PDF cihaza indiriliyor, lütfen bekleyin...");
+      try {
+        await PdfManager.downloadPdf({ id: driveId || safeId, url: driveId ? "" : customUrl });
+        downloadedPdfIds.add(driveId || safeId);
+        showToast("✅ İndirildi! Artık internet olmadan da okuyabilirsiniz.");
+      } catch (err) {
+        showToast("❌ İndirilemedi: " + (err.message || "Bağlantı hatası"));
+      } finally {
+        downloadingPdfIds.delete(safeId);
+        renderPdfLibrary();
+      }
+    }
+
+    async function openOfflinePdf(id) {
+      if (!PdfManager) return showToast("Çevrimdışı PDF açma APK sürümünde çalışır.");
+      try {
+        await PdfManager.openPdf({ id });
+      } catch (err) {
+        showToast("❌ PDF açılamadı: " + (err.message || ""));
+      }
+    }
+
+    async function deleteOfflinePdf(id) {
+      if (!PdfManager) return;
+      await PdfManager.deletePdf({ id });
+      downloadedPdfIds.delete(id);
+      renderPdfLibrary();
+      showToast("Kitap cihazdan silindi.");
     }
 
     function addCustomPdf() {
@@ -1640,11 +1724,10 @@
     function selectEsma(idx) {
       const e = ESMA_99[idx];
       zikirState = { tr: e[0], ar: e[1], meaning: e[2], target: e[3], count: 0, custom: false };
-      saveZikirState();
-      closeEsmaModal();
+      saveZikirState(); closeEsmaModal();
     }
 
-    // SETTINGS SUBTABS
+    // Settings
     function setSettingsSub(sub) {
       document.getElementById("subAlertBtn").classList.toggle("active", sub === "alerts");
       document.getElementById("subGenBtn").classList.toggle("active", sub === "general");
@@ -1673,7 +1756,10 @@
         if (NativeCompass) NativeCompass.stop().catch(()=>{});
         sensorActive = false;
       }
-      if (tab === "kuran") loadQuranPage(quranPage);
+      if (tab === "kuran") {
+        loadQuranPage(quranPage);
+        refreshDownloadedPdfs();
+      }
     }
 
     // INIT
@@ -1684,15 +1770,16 @@
     document.getElementById("cumaSilentToggle").checked = cumaSilentEnabled;
     document.getElementById("calOffset").value = calOffset;
     document.getElementById("calValText").textContent = `${calOffset}°`;
+    applyQuranTheme();
 
-    initNotificationChannels();
     renderDatesAndQuote();
     renderZikirUI();
     renderPerPrayerAlerts();
-    renderPdfLibrary();
+    refreshDownloadedPdfs();
     selectCity(selectedPlate);
     setInterval(tick, 1000);
     tick();
+    setTimeout(checkStartupPermissions, 700);
   </script>
 </body>
 </html>
