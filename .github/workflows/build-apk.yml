@@ -29,9 +29,10 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Cuma Sessiz Modu Native Kodlarini Ekle
+      - name: Native Pusula ve Cuma Sessiz Modu Kodlarini Ekle
         run: |
           PKG_DIR="android/app/src/main/java/com/ezanvakti/turkiye"
+          cp native-android/CompassPlugin.java "$PKG_DIR/"
           cp native-android/CumaSilentPlugin.java "$PKG_DIR/"
           cp native-android/SilentReceiver.java "$PKG_DIR/"
           cat << 'EOF' > "$PKG_DIR/MainActivity.java"
@@ -41,6 +42,7 @@ jobs:
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(CompassPlugin.class);
                   registerPlugin(CumaSilentPlugin.class);
                   super.onCreate(savedInstanceState);
               }
@@ -62,5 +64,5 @@ jobs:
       - name: Hazir APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: EzanVakti-v2-APK
+          name: EzanVakti-v3-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
