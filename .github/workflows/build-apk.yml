@@ -29,10 +29,29 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Kamera, GPS ve Bildirim Izinlerini Ekle
+      - name: Cuma Sessiz Modu Native Kodlarini Ekle
+        run: |
+          PKG_DIR="android/app/src/main/java/com/ezanvakti/turkiye"
+          cp native-android/CumaSilentPlugin.java "$PKG_DIR/"
+          cp native-android/SilentReceiver.java "$PKG_DIR/"
+          cat << 'EOF' > "$PKG_DIR/MainActivity.java"
+          package com.ezanvakti.turkiye;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(CumaSilentPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
+
+      - name: Izinleri ve Receiveri AndroidManifest.xml Icine Ekle
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i '/<application/i \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />' "$MANIFEST"
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />' "$MANIFEST"
+          sed -i '/<\/application>/i \        <receiver android:name=".SilentReceiver" android:exported="false" />' "$MANIFEST"
 
       - name: APK Derle (Gradle)
         working-directory: android
@@ -43,5 +62,5 @@ jobs:
       - name: Hazir APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: EzanVakti-APK
+          name: EzanVakti-v2-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
