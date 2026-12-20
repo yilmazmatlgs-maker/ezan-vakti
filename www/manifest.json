@@ -1,11 +1,10 @@
 {
-  "name": "Ezan Vakti & Kıble",
+  "name": "Ezan Vakti, Kıble & Kur'an",
   "short_name": "Ezan Vakti",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#041d16",
   "theme_color": "#064e3b",
-  "orientation": "portrait",
   "icons": [
     {
       "src": "icon-192.png",

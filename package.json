@@ -1,7 +1,7 @@
 {
   "name": "ezan-vakti-apk",
-  "version": "3.0.0",
-  "description": "Turkiye 81 Il Namaz Vakitleri, Donanim Kible Pusulasi, 99 Esma ve Cuma Sessiz Modu",
+  "version": "4.0.0",
+  "description": "Turkiye 81 Il Namaz Vakitleri, Donanim Kible, Kuran Mushaf, Drive PDF Kitapligi, Widget ve Ozel Bildirim Sesleri",
   "dependencies": {
     "@capacitor/android": "^6.1.0",
     "@capacitor/core": "^6.1.0",
