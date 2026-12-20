@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #041d16;
@@ -40,16 +40,35 @@
       display: flex; flex-direction: column;
       max-width: 560px; margin: 0 auto;
       height: 100dvh; overflow: hidden;
-      padding-bottom: 60px;
+      padding-bottom: 58px;
     }
     @media (orientation: landscape) {
-      body { max-width: 100%; padding-bottom: 48px; }
+      body { max-width: 100%; padding-bottom: 46px; }
     }
-    .arabic-nesih {
-      font-family: "Scheherazade New", "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
-      direction: rtl;
-      font-feature-settings: "liga" 1, "calt" 1;
+
+    /* Fullscreen Quran Reading Mode */
+    body.quran-fullscreen { padding-bottom: 0 !important; max-width: 100% !important; }
+    body.quran-fullscreen header,
+    body.quran-fullscreen nav.bottom-nav,
+    body.quran-fullscreen #kuranTopSubTabs,
+    body.quran-fullscreen #quranToolbar { display: none !important; }
+    body.quran-fullscreen main { padding: 4px !important; }
+    body.quran-fullscreen .mushaf-frame { border-radius: 6px; padding: 8px 12px; }
+
+    .fs-exit-bar {
+      display: none; position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 60; background: rgba(4, 29, 22, 0.88); border: 1px solid rgba(251,191,36,0.45);
+      border-radius: 999px; padding: 5px 10px; gap: 6px; align-items: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     }
+    body.quran-fullscreen .fs-exit-bar { display: flex; }
+
+    /* 3 Selectable Arabic Quran Fonts */
+    .arabic-nesih { direction: rtl; font-feature-settings: "liga" 1, "calt" 1; }
+    .font-amiri { font-family: "Amiri Quran", "Noto Naskh Arabic", serif; }
+    .font-noto { font-family: "Noto Naskh Arabic", "Amiri Quran", serif; }
+    .font-scheherazade { font-family: "Scheherazade New", "Amiri Quran", serif; }
+
     header {
       padding: 8px 12px;
       background: linear-gradient(180deg, #064e3b 0%, var(--bg) 100%);
@@ -64,10 +83,7 @@
       font-size: 13px; font-weight: 800; cursor: pointer;
     }
     .header-right { display: flex; align-items: center; gap: 6px; }
-    .badge {
-      font-size: 10px; padding: 4px 8px; border-radius: 999px;
-      background: var(--gold-dim); color: var(--gold); font-weight: 700;
-    }
+    .badge { font-size: 10px; padding: 4px 8px; border-radius: 999px; background: var(--gold-dim); color: var(--gold); font-weight: 700; }
     .dua-chip {
       font-size: 10px; padding: 4px 8px; border-radius: 999px;
       background: rgba(16,185,129,0.16); color: #6ee7b7;
@@ -79,7 +95,7 @@
       display: flex; flex-direction: column; overflow-y: auto;
     }
     .tab-panel { display: none; flex: 1; min-height: 0; }
-    .tab-panel.active { display: flex; flex-direction: column; animation: fadeIn 0.15s ease; }
+    .tab-panel.active { display: flex; flex-direction: column; animation: fadeIn 0.14s ease; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     .hero-card {
@@ -131,11 +147,12 @@
     .row:last-child { border-bottom: none; }
 
     .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
-    .sub-tabs button {
-      padding: 7px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-weight: 800; font-size: 12px; cursor: pointer;
+    .sub-tabs-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 6px; flex-shrink: 0; }
+    .sub-tabs button, .sub-tabs-3 button {
+      padding: 7px 4px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-weight: 800; font-size: 11.5px; cursor: pointer;
     }
-    .sub-tabs button.active { background: var(--gold); color: #022c22; border-color: var(--gold); }
+    .sub-tabs button.active, .sub-tabs-3 button.active { background: var(--gold); color: #022c22; border-color: var(--gold); }
 
     .switch { position: relative; width: 42px; height: 22px; display: inline-block; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
@@ -231,64 +248,64 @@
     .info-box small { display: block; color: var(--muted); font-size: 10px; }
     .info-box strong { font-size: 12px; color: var(--gold); }
 
-    /* KURAN MUSHAF SINGLE-SCREEN FIT + 3 THEMES + RTL NAVIGATION */
+    /* KURAN: ICINDEKILER + MUSHAF + AUDIO TAKIP */
+    .bookmark-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(251,191,36,0.12));
+      border: 1px solid var(--gold); border-radius: 12px; padding: 9px 11px; margin-bottom: 8px;
+      cursor: pointer;
+    }
     .quran-toolbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 4px 6px; margin-bottom: 5px; flex-shrink: 0;
+      border-radius: 10px; padding: 4px 5px; margin-bottom: 5px; flex-shrink: 0; flex-wrap: nowrap;
     }
     .q-mini-btn {
       background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border);
-      border-radius: 7px; padding: 5px 7px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border-radius: 7px; padding: 5px 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
     }
     .q-mini-btn.active { background: var(--gold); color: #022c22; border-color: var(--gold); }
 
+    .audio-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 6px;
+      background: #064e3b; border: 1px solid var(--gold); border-radius: 10px;
+      padding: 5px 8px; margin-bottom: 5px; flex-shrink: 0; font-size: 11px;
+    }
+    .audio-bar.open { display: flex; }
+
     .mushaf-frame {
       flex: 1; min-height: 0;
-      border-radius: 13px;
-      padding: 7px 10px;
+      border-radius: 13px; padding: 7px 10px;
       display: flex; flex-direction: column;
-      overflow: hidden;
-      position: relative;
+      overflow: hidden; position: relative;
       transition: background 0.2s, color 0.2s;
     }
-    /* Theme 1: Diyanet Mushaf Cream (Yellowish-cream bg + Black Arabic text) */
-    .mushaf-frame.theme-cream {
-      background: #FBF4DF;
-      border: 2px solid #D4A94E;
-      color: #111827;
-    }
-    .mushaf-frame.theme-cream .mushaf-meta { color: #854D0E; border-bottom-color: rgba(180, 130, 40, 0.35); }
+    .mushaf-frame.theme-cream { background: #FBF4DF; border: 2px solid #D4A94E; color: #111827; }
+    .mushaf-frame.theme-cream .mushaf-meta { color: #854D0E; border-bottom-color: rgba(180,130,40,0.35); }
     .mushaf-frame.theme-cream .mushaf-arabic-body { color: #111111; }
     .mushaf-frame.theme-cream .ayah-num { color: #92400E; }
     .mushaf-frame.theme-cream .surah-banner { background: #F3E5BD; color: #78350F; border-color: #D4A94E; }
     .mushaf-frame.theme-cream .meal-body { color: #1F2937; }
     .mushaf-frame.theme-cream .meal-ayah { border-bottom-color: rgba(0,0,0,0.08); }
     .mushaf-frame.theme-cream .meal-ayah b { color: #92400E; }
+    .mushaf-frame.theme-cream .ayah-span.playing { background: rgba(245, 158, 11, 0.34); border-radius: 6px; }
 
-    /* Theme 2: Pure Black bg + Crisp White Arabic text */
-    .mushaf-frame.theme-black {
-      background: #000000;
-      border: 2px solid rgba(251, 191, 36, 0.45);
-      color: #FFFFFF;
-    }
+    .mushaf-frame.theme-black { background: #000000; border: 2px solid rgba(251,191,36,0.45); color: #FFFFFF; }
     .mushaf-frame.theme-black .mushaf-meta { color: #FBBF24; border-bottom-color: rgba(251,191,36,0.28); }
     .mushaf-frame.theme-black .mushaf-arabic-body { color: #FFFFFF; }
     .mushaf-frame.theme-black .ayah-num { color: #FBBF24; }
     .mushaf-frame.theme-black .surah-banner { background: #141414; color: #FBBF24; border-color: rgba(251,191,36,0.35); }
     .mushaf-frame.theme-black .meal-body { color: #F1F5F9; }
+    .mushaf-frame.theme-black .ayah-span.playing { background: rgba(251, 191, 36, 0.28); border-radius: 6px; }
 
-    /* Theme 3: Dark Emerald */
-    .mushaf-frame.theme-emerald {
-      background: #0B251D;
-      border: 2px solid rgba(251, 191, 36, 0.38);
-      color: #FEFCE8;
-    }
+    .mushaf-frame.theme-emerald { background: #0B251D; border: 2px solid rgba(251,191,36,0.38); color: #FEFCE8; }
     .mushaf-frame.theme-emerald .mushaf-meta { color: #FBBF24; border-bottom-color: rgba(251,191,36,0.22); }
     .mushaf-frame.theme-emerald .mushaf-arabic-body { color: #FEFCE8; }
     .mushaf-frame.theme-emerald .ayah-num { color: #FBBF24; }
     .mushaf-frame.theme-emerald .surah-banner { background: rgba(251,191,36,0.12); color: #FBBF24; border-color: rgba(251,191,36,0.3); }
     .mushaf-frame.theme-emerald .meal-body { color: #E2E8F0; }
+    .mushaf-frame.theme-emerald .ayah-span.playing { background: rgba(16, 185, 129, 0.35); border-radius: 6px; }
 
     .mushaf-frame.scrollable { overflow-y: auto; }
     .mushaf-meta {
@@ -299,52 +316,44 @@
     .mushaf-arabic-body {
       flex: 1; min-height: 0;
       text-align: justify; text-align-last: center;
-      line-height: 1.65; overflow: hidden;
+      line-height: 1.85; overflow: hidden;
     }
     .mushaf-frame.scrollable .mushaf-arabic-body { overflow: visible; flex: none; }
-    .ayah-num { display: inline-block; font-size: 0.65em; margin: 0 2px; font-family: sans-serif; font-weight: 700; }
+    .ayah-span { transition: background 0.2s; padding: 0 1px; cursor: pointer; }
+    .ayah-num { display: inline-block; font-size: 0.68em; margin: 0 2px; font-family: sans-serif; font-weight: 700; }
     .surah-banner {
       display: block; text-align: center; border: 1px solid;
-      border-radius: 7px; padding: 1px 6px; margin: 2px 0 4px; font-size: 0.8em; font-weight: 700;
+      border-radius: 7px; padding: 1px 6px; margin: 2px 0 4px; font-size: 0.78em; font-weight: 700;
     }
     .meal-body { flex: 1; overflow-y: auto; text-align: left; direction: ltr; font-size: 13.5px; line-height: 1.55; }
     .meal-ayah { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .meal-ayah.playing { background: rgba(251,191,36,0.16); border-radius: 8px; padding: 6px; }
 
     @media (orientation: landscape) {
       .mushaf-frame { overflow-y: auto; }
-      .mushaf-arabic-body { font-size: 28px !important; line-height: 1.9 !important; overflow: visible !important; flex: none !important; }
+      .mushaf-arabic-body { font-size: 28px !important; line-height: 2.0 !important; overflow: visible !important; flex: none !important; }
       .meal-body { font-size: 17px !important; }
     }
 
-    /* PDF LIBRARY (Downloaded Highlighting) */
+    /* PDF LIBRARY */
     .pdf-cat { font-size: 12px; font-weight: 800; color: var(--gold); margin: 8px 0 5px; }
     .pdf-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 9px 10px; border-radius: 11px;
       background: rgba(0,0,0,0.22); border: 1px solid var(--border); margin-bottom: 6px;
-      transition: background 0.2s, border-color 0.2s;
     }
-    .pdf-item.downloaded {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: #10b981;
-    }
+    .pdf-item.downloaded { background: rgba(16, 185, 129, 0.16); border-color: #10b981; }
     .pdf-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
     .pdf-sub { font-size: 10px; color: #6ee7b7; font-weight: 700; margin-top: 2px; }
     .pdf-actions { display: flex; gap: 5px; flex-shrink: 0; }
-    .pdf-btn {
-      padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
-      text-decoration: none; border: none; cursor: pointer;
-    }
+    .pdf-btn { padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
     .pdf-btn.read { background: var(--gold); color: #022c22; }
     .pdf-btn.dl { background: var(--primary); color: #022c22; }
     .pdf-btn.del { background: rgba(239,68,68,0.2); color: #fca5a5; }
 
     /* ZIKIR */
-    .zikir-active-box {
-      background: rgba(0,0,0,0.22); border: 1px solid var(--border);
-      border-radius: 12px; padding: 9px; margin-bottom: 8px; text-align: center;
-    }
-    .zikir-ar { font-size: 26px; color: var(--gold); line-height: 1.45; }
+    .zikir-active-box { background: rgba(0,0,0,0.22); border: 1px solid var(--border); border-radius: 12px; padding: 9px; margin-bottom: 8px; text-align: center; }
+    .zikir-ar { font-size: 26px; color: var(--gold); line-height: 1.5; }
     .zikir-tr { font-size: 15px; font-weight: 800; }
     .zikir-meaning { font-size: 11.5px; color: var(--muted); }
     .zikir-circle {
@@ -356,27 +365,13 @@
     .zikir-circle:active { transform: scale(0.95); }
     .zikir-count { font-size: 46px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1; }
     .zikir-target { font-size: 11px; color: #a7f3d0; margin-top: 3px; font-weight: 700; }
-    .text-input {
-      flex: 1; padding: 8px 10px; border-radius: 9px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12.5px; outline: none;
-    }
+    .text-input { flex: 1; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12.5px; outline: none; }
 
     /* MODALS */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100;
-      display: none; align-items: center; justify-content: center; padding: 14px;
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-bg.open { display: flex; }
-    .modal-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; width: 100%; max-width: 440px; max-height: 82vh;
-      display: flex; flex-direction: column; padding: 14px;
-    }
-    .modal-search {
-      width: 100%; padding: 8px 10px; border-radius: 9px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-size: 13.5px; margin-bottom: 8px; outline: none;
-    }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 440px; max-height: 82vh; display: flex; flex-direction: column; padding: 14px; }
+    .modal-search { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; margin-bottom: 8px; outline: none; }
     .scroll-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 5px; }
     .list-opt {
       padding: 9px 11px; border-radius: 9px; background: rgba(255,255,255,0.04);
@@ -404,17 +399,21 @@
     }
     @media (orientation: landscape) { nav.bottom-nav { max-width: 100%; height: 46px; } }
     body.amoled nav.bottom-nav { background: #000; }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; font-size: 10px; font-weight: 700; cursor: pointer;
-    }
+    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 700; cursor: pointer; }
     .nav-btn.active { color: var(--gold); }
     .nav-icon { font-size: 17px; line-height: 1; }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
+
+  <!-- Floating Fullscreen Exit Bar -->
+  <div class="fs-exit-bar">
+    <button class="q-mini-btn" onclick="changeQuranPage(1)">◀ İleri</button>
+    <button class="q-mini-btn" onclick="toggleAudioPlay()" id="fsAudioBtn">▶️</button>
+    <button class="q-mini-btn active" onclick="toggleQuranFullscreen()">✕ Çık</button>
+    <button class="q-mini-btn" onclick="changeQuranPage(-1)">Geri ▶</button>
+  </div>
 
   <!-- First-Launch Permission Onboarding Modal -->
   <div id="setupModal" class="modal-bg">
@@ -455,18 +454,20 @@
     </div>
   </div>
 
-  <!-- Surah / Page Modal -->
+  <!-- Quick Surah / Page / Font / Theme Modal (While Reading) -->
   <div id="surahModal" class="modal-bg" onclick="if(event.target===this) closeSurahModal()">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="color:var(--gold);font-size:15px;">📖 Sure / Sayfa Seç (1–604)</strong>
+        <strong style="color:var(--gold);font-size:15px;">📑 Sure / Sayfa / Hat Seç</strong>
         <button onclick="closeSurahModal()" style="background:none;border:none;color:var(--text);font-size:18px;cursor:pointer;">✕</button>
       </div>
-      <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <input type="number" id="jumpPageInput" class="text-input" min="1" max="604" placeholder="Sayfa no (1-604)" />
-        <button class="btn btn-gold" style="width:auto;padding:0 14px;" onclick="jumpToPageInput()">Git</button>
+      <div style="display:flex;gap:5px;margin-bottom:7px;">
+        <input type="number" id="jumpPageInput" class="text-input" min="1" max="604" placeholder="Sayfa (1-604)" />
+        <button class="btn btn-gold" style="width:auto;padding:0 12px;" onclick="jumpToPageInput()">Git</button>
+        <button class="btn btn-outline" style="width:auto;padding:0 10px;" onclick="cycleQuranFont()">✒️ Hat</button>
+        <button class="btn btn-outline" style="width:auto;padding:0 10px;" onclick="cycleQuranTheme()">🎨 Renk</button>
       </div>
-      <input type="text" id="surahSearch" class="modal-search" placeholder="Sure ara (Yasin, Bakara, Mülk)..." oninput="filterSurahs()" />
+      <input type="text" id="surahSearch" class="modal-search" placeholder="Sure ara (3, Âl-i İmrân, Yâsîn)..." oninput="filterSurahs('surahListScroll', 'surahSearch')" />
       <div id="surahListScroll" class="scroll-list"></div>
     </div>
   </div>
@@ -475,10 +476,10 @@
   <div id="duaModal" class="modal-bg" onclick="if(event.target===this) closeDuaModal()">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="color:var(--gold);font-size:15px;">🤲 Ezan Duası (Nesih Hat)</strong>
+        <strong style="color:var(--gold);font-size:15px;">🤲 Ezan Duası (Mushaf Hattı)</strong>
         <button onclick="closeDuaModal()" style="background:none;border:none;color:var(--text);font-size:18px;cursor:pointer;">✕</button>
       </div>
-      <div class="arabic-nesih" style="font-size:23px;color:#fef3c7;padding:8px 4px;text-align:center;">
+      <div class="arabic-nesih font-amiri" style="font-size:23px;color:#fef3c7;padding:8px 4px;text-align:center;line-height:2.1;">
         اَللّٰهُمَّ رَبَّ هٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ
       </div>
       <div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
@@ -584,43 +585,79 @@
       </div>
     </section>
 
-    <!-- 3. KUR'AN & PDF KITAPLARIM -->
+    <!-- 3. KUR'AN (ICINDEKILER + MUSHAF OKU) & PDF KITAPLARIM -->
     <section id="tab-kuran" class="tab-panel">
-      <div class="sub-tabs">
-        <button id="subKuranBtn" class="active" onclick="setLibrarySub('kuran')">📖 Kur'an-ı Kerim</button>
-        <button id="subPdfBtn" onclick="setLibrarySub('pdf')">📚 PDF Kitaplarım</button>
+      <div id="kuranTopSubTabs" class="sub-tabs-3">
+        <button id="subTocBtn" class="active" onclick="setLibrarySub('toc')">📑 İçindekiler</button>
+        <button id="subKuranBtn" onclick="setLibrarySub('kuran')">📖 Kur'an Oku</button>
+        <button id="subPdfBtn" onclick="setLibrarySub('pdf')">📚 PDF Kitaplar</button>
       </div>
 
-      <!-- Kur'an Mushaf View (RTL Page Turn + Auto-Fit + 3 Themes) -->
-      <div id="kuranSubView" style="display:flex;flex-direction:column;flex:1;min-height:0;">
-        <div class="quran-toolbar">
-          <div style="display:flex;align-items:center;gap:3px;">
-            <button class="q-mini-btn" onclick="changeQuranPage(1)" title="Sonraki Sayfa">◀ İleri</button>
-            <button class="q-mini-btn" id="pageIndicatorBtn" onclick="openSurahModal()">S. 1</button>
-            <button class="q-mini-btn" onclick="changeQuranPage(-1)" title="Önceki Sayfa">Geri ▶</button>
+      <!-- 3A. KUR'AN ICINDEKILER (114 Sure + Kaldigin Yer + Sayfaya Git) -->
+      <div id="tocSubView" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div id="bookmarkBanner" class="bookmark-banner" onclick="goToBookmark()">
+          <div>
+            <div style="font-size:11px;color:#a7f3d0;font-weight:700;">🔖 Kaldığınız Yer</div>
+            <div id="bookmarkText" style="font-size:14px;font-weight:800;color:var(--gold);">Fâtiha Suresi • Sayfa 1</div>
           </div>
-          <div style="display:flex;align-items:center;gap:3px;">
+          <span class="pdf-btn read">Devam Et ▶</span>
+        </div>
+
+        <div style="display:flex;gap:5px;margin-bottom:6px;flex-shrink:0;">
+          <input type="text" id="tocSearch" class="text-input" placeholder="Sure ara (örn: 3, Âl-i İmrân, Yâsîn)..." oninput="filterSurahs('tocSurahList', 'tocSearch')" />
+          <input type="number" id="tocPageJump" class="text-input" style="max-width:84px;" min="1" max="604" placeholder="S. 1-604" />
+          <button class="btn btn-gold" style="width:auto;padding:0 12px;" onclick="jumpFromToc()">Git</button>
+        </div>
+
+        <div id="tocSurahList" class="scroll-list" style="flex:1;"></div>
+      </div>
+
+      <!-- 3B. KUR'AN MUSHAF OKU (Full Screen + Sesli Takip + Hat Secici + Meal) -->
+      <div id="kuranSubView" style="display:none;flex-direction:column;flex:1;min-height:0;">
+        <div id="quranToolbar" class="quran-toolbar">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <button class="q-mini-btn" onclick="changeQuranPage(1)" title="Sonraki Sayfa">◀</button>
+            <button class="q-mini-btn" id="pageIndicatorBtn" onclick="openSurahModal()">📑 S.1</button>
+            <button class="q-mini-btn" onclick="changeQuranPage(-1)" title="Önceki Sayfa">▶</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:2px;">
             <button id="qModeArBtn" class="q-mini-btn active" onclick="setQuranViewMode('ar')">Arapça</button>
             <button id="qModeMealBtn" class="q-mini-btn" onclick="setQuranViewMode('meal')">Meal</button>
           </div>
-          <div style="display:flex;align-items:center;gap:3px;">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <button class="q-mini-btn" id="audioToggleBtn" onclick="toggleAudioBar()" title="Sesli Takipli Okuma">🔊</button>
+            <button class="q-mini-btn" onclick="saveExplicitBookmark()" title="Kaldığım Yeri İşaretle">🔖</button>
+            <button class="q-mini-btn" onclick="cycleQuranFont()" title="Hat Değiştir">✒️</button>
             <button class="q-mini-btn" onclick="cycleQuranTheme()" title="Zemin Rengi">🎨</button>
-            <button class="q-mini-btn" onclick="zoomQuran(-1)">A-</button>
-            <button class="q-mini-btn" onclick="zoomQuran(1)">A+</button>
+            <button class="q-mini-btn" onclick="toggleQuranFullscreen()" title="Tam Ekran">⛶</button>
           </div>
+        </div>
+
+        <!-- Audio Follow-Along Bar -->
+        <div id="audioBar" class="audio-bar">
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button class="q-mini-btn active" id="audioPlayBtn" onclick="toggleAudioPlay()">▶️ Başlat</button>
+            <button class="q-mini-btn" onclick="stopQuranAudio()">⏹️</button>
+            <span id="audioStatusText" style="color:#fef3c7;font-weight:700;">Takipli Dinle</span>
+          </div>
+          <button class="q-mini-btn" id="reciterBtn" onclick="toggleReciter()">Afasi</button>
         </div>
 
         <div id="mushafFrame" class="mushaf-frame theme-cream">
           <div class="mushaf-meta">
             <span id="mushafSurahName">Fâtiha Suresi</span>
-            <span id="mushafJuzInfo">Cüz 1 • Sayfa 1 / 604</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="mushafJuzInfo">Cüz 1 • S. 1</span>
+              <span style="cursor:pointer;" onclick="zoomQuran(-1)">A-</span>
+              <span style="cursor:pointer;" onclick="zoomQuran(1)">A+</span>
+            </div>
           </div>
-          <div id="mushafArabic" class="arabic-nesih mushaf-arabic-body">Yükleniyor...</div>
+          <div id="mushafArabic" class="arabic-nesih font-amiri mushaf-arabic-body">Yükleniyor...</div>
           <div id="mushafMeal" class="meal-body" style="display:none;"></div>
         </div>
       </div>
 
-      <!-- Drive PDF Kitapligi (True Offline Download & Highlight) -->
+      <!-- 3C. DRIVE PDF KITAPLIGI -->
       <div id="pdfSubView" style="display:none;overflow-y:auto;">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -628,7 +665,7 @@
             <a href="https://drive.google.com/drive/folders/1a_GrMLS8DwC9vX515B_fKeLkC6onJ2RY?usp=sharing" target="_blank" class="pdf-btn dl" style="font-size:10px;">📁 Drive</a>
           </div>
           <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">
-            İndirilen kitaplar <b style="color:#6ee7b7;">yeşil</b> renkli görünür ve <b>internet yokken bile</b> tek dokunuşla açılır.
+            İndirilen kitaplar <b style="color:#6ee7b7;">yeşil</b> görünür ve <b>internet yokken bile</b> WPS / PDF okuyucuda doğrudan açılır.
           </div>
           <div id="pdfLibraryList"></div>
 
@@ -656,7 +693,7 @@
           <input type="number" id="customZikirTarget" class="text-input" style="max-width:72px;" placeholder="Hedef" min="0" oninput="applyCustomZikir()" />
         </div>
         <div class="zikir-active-box">
-          <div id="zikirAr" class="arabic-nesih zikir-ar">يَا لَطِيفُ</div>
+          <div id="zikirAr" class="arabic-nesih font-amiri zikir-ar">يَا لَطِيفُ</div>
           <div id="zikirTr" class="zikir-tr">Yâ Latîf</div>
           <div id="zikirMeaning" class="zikir-meaning">Lütfu ve ihsanı bol olan</div>
         </div>
@@ -690,7 +727,7 @@
             <button class="btn btn-gold" style="padding:7px;" onclick="playExactChime(); showEzanDuaToast('🕌 Tam vakit sesi');">🕌 Tam Vakit Sesi</button>
           </div>
           <div class="ezan-dua-box" onclick="openDuaModal()" style="cursor:pointer;">
-            <div class="arabic-nesih ezan-dua-ar">
+            <div class="arabic-nesih font-amiri ezan-dua-ar">
               اَللّٰهُمَّ رَبَّ هٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ
             </div>
           </div>
@@ -701,7 +738,7 @@
         <div class="card">
           <h3>🔔 Stabil Bildirim Testi (AlarmClock)</h3>
           <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">
-            Butona basıp ekranı kilitleyin; 10 saniye sonra Android tam alarm motoruyla özel ses çalarak bildirim gelir.
+            Butona basıp ekranı kilitleyin; 10 saniye sonra özel sesle bildirim gelir.
           </div>
           <div class="btn-row">
             <button class="btn btn-outline" onclick="sendTestNotif10s('pre')">⏳ 10 sn Öncesi Test</button>
@@ -803,25 +840,25 @@
     ];
 
     const SURAHS = [
-      [1,"Fâtiha",1],[2,"Bakara",2],[3,"Âl-i İmrân",50],[4,"Nisâ",77],[5,"Mâide",106],[6,"En'âm",128],
-      [7,"A'râf",151],[8,"Enfâl",177],[9,"Tevbe",187],[10,"Yûnus",208],[11,"Hûd",221],[12,"Yûsuf",235],
-      [13,"Ra'd",249],[14,"İbrâhîm",255],[15,"Hicr",262],[16,"Nahl",267],[17,"İsrâ",282],[18,"Kehf",293],
-      [19,"Meryem",305],[20,"Tâhâ",312],[21,"Enbiyâ",322],[22,"Hac",332],[23,"Mü'minûn",342],[24,"Nûr",350],
-      [25,"Furkân",359],[26,"Şuarâ",367],[27,"Neml",377],[28,"Kasas",385],[29,"Ankebût",396],[30,"Rûm",404],
-      [31,"Lokmân",411],[32,"Secde",415],[33,"Ahzâb",418],[34,"Sebe'",428],[35,"Fâtır",434],[36,"Yâsîn",440],
-      [37,"Sâffât",446],[38,"Sâd",453],[39,"Zümer",458],[40,"Mü'min",467],[41,"Fussilet",477],[42,"Şûrâ",483],
-      [43,"Zuhruf",489],[44,"Duhân",496],[45,"Câsiye",499],[46,"Ahkâf",502],[47,"Muhammed",507],[48,"Fetih",511],
-      [49,"Hucurât",515],[50,"Kâf",518],[51,"Zâriyât",520],[52,"Tûr",523],[53,"Necm",526],[54,"Kamer",528],
-      [55,"Rahmân",531],[56,"Vâkıa",534],[57,"Hadîd",537],[58,"Mücâdele",542],[59,"Haşr",545],[60,"Mümtehine",549],
-      [61,"Saf",551],[62,"Cuma",553],[63,"Münâfikûn",554],[64,"Tegâbün",556],[65,"Talâk",558],[66,"Tahrîm",560],
-      [67,"Mülk",562],[68,"Kalem",564],[69,"Hâkka",566],[70,"Meâric",568],[71,"Nûh",570],[72,"Cin",572],
-      [73,"Müzzemmil",574],[74,"Müddessir",575],[75,"Kıyâmet",577],[76,"İnsân",578],[77,"Mürselât",580],[78,"Nebe'",582],
-      [79,"Nâziât",583],[80,"Abese",585],[81,"Tekvîr",586],[82,"İnfitâr",587],[83,"Mutaffifîn",587],[84,"İnşikâk",589],
-      [85,"Bürûc",590],[86,"Târık",591],[87,"A'lâ",591],[88,"Gâşiye",592],[89,"Fecr",593],[90,"Beled",594],
-      [91,"Şems",595],[92,"Leyl",595],[93,"Duhâ",596],[94,"İnşirâh",596],[95,"Tîn",597],[96,"Alak",597],
-      [97,"Kadir",598],[98,"Beyyine",598],[99,"Zilzâl",599],[100,"Âdiyât",599],[101,"Kâria",600],[102,"Tekâsür",600],
-      [103,"Asr",601],[104,"Hümeze",601],[105,"Fîl",601],[106,"Kureyş",602],[107,"Mâûn",602],[108,"Kevser",602],
-      [109,"Kâfirûn",603],[110,"Nasr",603],[111,"Tebbet",603],[112,"İhlâs",604],[113,"Felak",604],[114,"Nâs",604]
+      [1,"Fâtiha",1,7],[2,"Bakara",2,286],[3,"Âl-i İmrân",50,200],[4,"Nisâ",77,176],[5,"Mâide",106,120],[6,"En'âm",128,165],
+      [7,"A'râf",151,206],[8,"Enfâl",177,75],[9,"Tevbe",187,129],[10,"Yûnus",208,109],[11,"Hûd",221,123],[12,"Yûsuf",235,111],
+      [13,"Ra'd",249,43],[14,"İbrâhîm",255,52],[15,"Hicr",262,99],[16,"Nahl",267,128],[17,"İsrâ",282,111],[18,"Kehf",293,110],
+      [19,"Meryem",305,98],[20,"Tâhâ",312,135],[21,"Enbiyâ",322,112],[22,"Hac",332,78],[23,"Mü'minûn",342,118],[24,"Nûr",350,64],
+      [25,"Furkân",359,77],[26,"Şuarâ",367,227],[27,"Neml",377,93],[28,"Kasas",385,88],[29,"Ankebût",396,69],[30,"Rûm",404,60],
+      [31,"Lokmân",411,34],[32,"Secde",415,30],[33,"Ahzâb",418,73],[34,"Sebe'",428,54],[35,"Fâtır",434,45],[36,"Yâsîn",440,83],
+      [37,"Sâffât",446,182],[38,"Sâd",453,88],[39,"Zümer",458,75],[40,"Mü'min",467,85],[41,"Fussilet",477,54],[42,"Şûrâ",483,53],
+      [43,"Zuhruf",489,89],[44,"Duhân",496,59],[45,"Câsiye",499,37],[46,"Ahkâf",502,35],[47,"Muhammed",507,38],[48,"Fetih",511,29],
+      [49,"Hucurât",515,18],[50,"Kâf",518,45],[51,"Zâriyât",520,60],[52,"Tûr",523,49],[53,"Necm",526,62],[54,"Kamer",528,55],
+      [55,"Rahmân",531,78],[56,"Vâkıa",534,96],[57,"Hadîd",537,29],[58,"Mücâdele",542,22],[59,"Haşr",545,24],[60,"Mümtehine",549,13],
+      [61,"Saf",551,14],[62,"Cuma",553,11],[63,"Münâfikûn",554,11],[64,"Tegâbün",556,18],[65,"Talâk",558,12],[66,"Tahrîm",560,12],
+      [67,"Mülk",562,30],[68,"Kalem",564,52],[69,"Hâkka",566,52],[70,"Meâric",568,44],[71,"Nûh",570,28],[72,"Cin",572,28],
+      [73,"Müzzemmil",574,20],[74,"Müddessir",575,56],[75,"Kıyâmet",577,40],[76,"İnsân",578,31],[77,"Mürselât",580,50],[78,"Nebe'",582,40],
+      [79,"Nâziât",583,46],[80,"Abese",585,42],[81,"Tekvîr",586,29],[82,"İnfitâr",587,19],[83,"Mutaffifîn",587,36],[84,"İnşikâk",589,25],
+      [85,"Bürûc",590,22],[86,"Târık",591,17],[87,"A'lâ",591,19],[88,"Gâşiye",592,26],[89,"Fecr",593,30],[90,"Beled",594,20],
+      [91,"Şems",595,15],[92,"Leyl",595,21],[93,"Duhâ",596,11],[94,"İnşirâh",596,8],[95,"Tîn",597,8],[96,"Alak",597,19],
+      [97,"Kadir",598,5],[98,"Beyyine",598,8],[99,"Zilzâl",599,8],[100,"Âdiyât",599,11],[101,"Kâria",600,11],[102,"Tekâsür",600,8],
+      [103,"Asr",601,3],[104,"Hümeze",601,9],[105,"Fîl",601,5],[106,"Kureyş",602,4],[107,"Mâûn",602,7],[108,"Kevser",602,3],
+      [109,"Kâfirûn",603,6],[110,"Nasr",603,3],[111,"Tebbet",603,5],[112,"İhlâs",604,4],[113,"Felak",604,5],[114,"Nâs",604,6]
     ];
 
     const ESMA_99 = [
@@ -927,15 +964,31 @@
 
     const QURAN_THEMES = ["theme-cream", "theme-black", "theme-emerald"];
     const QURAN_THEME_NAMES = ["Mushaf Krem (Siyah Yazı)", "Siyah Zemin (Beyaz Yazı)", "Koyu Zümrüt"];
+    const QURAN_FONTS = ["font-amiri", "font-noto", "font-scheherazade"];
+    const QURAN_FONT_NAMES = ["Mushaf Hattı (Amiri Quran)", "Bilgisayar Hatlı Nesih (Noto)", "Klasik Hat"];
+    const RECITERS = [
+      { id: "ar.alafasy", name: "Afasi" },
+      { id: "ar.husary", name: "Husari (Takipli)" }
+    ];
 
     let selectedPlate = Number(localStorage.getItem("ezan_plate")) || 56;
     let alertPrefs = JSON.parse(localStorage.getItem("ezan_per_prayer_alerts") || "null") || DEFAULT_ALERTS;
     let calOffset = Number(localStorage.getItem("ezan_cal_offset") || 0);
     let cumaSilentEnabled = localStorage.getItem("ezan_cuma_silent") === "1";
+
     let quranPage = Number(localStorage.getItem("ezan_quran_page")) || 1;
+    let quranBookmark = JSON.parse(localStorage.getItem("ezan_quran_bookmark") || "null") || { page: quranPage, surah: "Fâtiha Suresi" };
     let quranViewMode = "ar";
     let quranZoomStep = 0;
     let quranThemeIdx = Number(localStorage.getItem("ezan_quran_theme") || 0);
+    let quranFontIdx = Number(localStorage.getItem("ezan_quran_font") || 0);
+    let reciterIdx = Number(localStorage.getItem("ezan_reciter_idx") || 0);
+    let currentPageData = null;
+
+    const qAudio = new Audio();
+    let audioPlaying = false;
+    let audioAyahIdx = 0;
+
     let customPdfs = JSON.parse(localStorage.getItem("ezan_custom_pdfs") || "[]");
     let downloadedPdfIds = new Set();
     let downloadingPdfIds = new Set();
@@ -963,45 +1016,36 @@
       t.innerHTML = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.style.display = "none", 4000);
+      window._toastTimer = setTimeout(() => t.style.display = "none", 3800);
     }
     function showEzanDuaToast(title) {
-      showToast(`${title}<div class="arabic-nesih" style="font-size:17px;color:#fef3c7;margin-top:4px;font-weight:400;">${EZAN_DUASI_AR}</div>`);
+      showToast(`${title}<div class="arabic-nesih font-amiri" style="font-size:17px;color:#fef3c7;margin-top:4px;font-weight:400;">${EZAN_DUASI_AR}</div>`);
     }
     function openDuaModal() { document.getElementById("duaModal").classList.add("open"); }
     function closeDuaModal() { document.getElementById("duaModal").classList.remove("open"); }
 
-    // First-Launch Permission Flow
     async function checkStartupPermissions() {
-      if (localStorage.getItem("ezan_v5_setup_done") === "1") return;
+      if (localStorage.getItem("ezan_v6_setup_done") === "1") return;
       if (PrayerAlarm) {
         try {
           const st = await PrayerAlarm.checkPermissions();
           if (!st.notifications || !st.location || !st.batteryOptimizationIgnored) {
             document.getElementById("setupModal").classList.add("open");
-            return;
           }
         } catch(e) {}
       }
     }
     async function grantAllStartupPermissions() {
-      if (PrayerAlarm) {
-        await PrayerAlarm.requestStartupPermissions();
-        showToast("İzin pencereleri açıldı, lütfen onaylayın.");
-      } else if ("Notification" in window) {
-        await Notification.requestPermission();
-      }
+      if (PrayerAlarm) { await PrayerAlarm.requestStartupPermissions(); showToast("İzin pencereleri açıldı, lütfen onaylayın."); }
+      else if ("Notification" in window) await Notification.requestPermission();
       scheduleAllNativeAlarms();
     }
     async function requestBatteryExemptionUI() {
-      if (PrayerAlarm) {
-        await PrayerAlarm.requestBatteryExemption();
-      } else {
-        showToast("Pil ayarı yalnızca APK sürümünde açılır.");
-      }
+      if (PrayerAlarm) await PrayerAlarm.requestBatteryExemption();
+      else showToast("Pil ayarı yalnızca APK sürümünde açılır.");
     }
     function closeSetupModal() {
-      localStorage.setItem("ezan_v5_setup_done", "1");
+      localStorage.setItem("ezan_v6_setup_done", "1");
       document.getElementById("setupModal").classList.remove("open");
       scheduleAllNativeAlarms();
     }
@@ -1035,11 +1079,9 @@
       if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 400]);
     }
 
-    // Native Exact Alarm Scheduling (AlarmManager.setAlarmClock)
     async function scheduleAllNativeAlarms() {
       if (!PrayerAlarm || !currentTimings) return;
-      const now = new Date();
-      const alarms = [];
+      const now = new Date(), alarms = [];
       let nid = 200;
       PRAYER_META.forEach(p => {
         const prefs = alertPrefs[p.key];
@@ -1050,12 +1092,9 @@
           if (!prefs[min]) return;
           const fireAt = new Date(base.getTime() - min * 60000);
           if (fireAt > now) {
-            const pName = getPrayerLabel(p);
-            const isExact = min === 0;
+            const pName = getPrayerLabel(p), isExact = min === 0;
             alarms.push({
-              id: nid++,
-              at: fireAt.getTime(),
-              isExact,
+              id: nid++, at: fireAt.getTime(), isExact,
               title: isExact ? `🕌 ${pName} Vakti Girdi` : `⏳ ${pName} Vaktine ${min} dk`,
               body: isExact ? `${pName} vakti girdi.` : `${pName} vaktine ${min} dakika kaldı.`,
               bigBody: isExact ? `${pName} vakti girdi.\n\n${EZAN_DUASI_AR}` : ""
@@ -1075,9 +1114,7 @@
       const isExact = type === "exact";
       await PrayerAlarm.scheduleAlarms({
         alarms: [{
-          id: isExact ? 9901 : 9902,
-          at: Date.now() + 10000,
-          isExact,
+          id: isExact ? 9901 : 9902, at: Date.now() + 10000, isExact,
           title: isExact ? "🕌 Test: Namaz Vakti Girdi" : "⏳ Test: Vakte 15 dk Kaldı",
           body: isExact ? "Tam vakit özel sesiyle bildirim testi." : "Vakit öncesi kısa hatırlatma testi.",
           bigBody: isExact ? "Tam vakit özel sesiyle bildirim testi.\n\n" + EZAN_DUASI_AR : ""
@@ -1088,13 +1125,9 @@
 
     function renderDatesAndQuote() {
       const now = new Date();
-      document.getElementById("todayDate").textContent = now.toLocaleDateString("tr-TR", {
-        weekday: "long", day: "numeric", month: "long", year: "numeric"
-      });
+      document.getElementById("todayDate").textContent = now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       try {
-        document.getElementById("hijriDate").textContent = new Intl.DateTimeFormat("tr-TR-u-ca-islamic-umalqura", {
-          day: "numeric", month: "long", year: "numeric"
-        }).format(now);
+        document.getElementById("hijriDate").textContent = new Intl.DateTimeFormat("tr-TR-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(now);
       } catch(e) {}
       const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       for (const [dStr, label] of DINI_GUNLER) {
@@ -1111,7 +1144,6 @@
       document.getElementById("dailyQuoteBox").innerHTML = `<strong>📖 ${q[0]}</strong>${q[1]}`;
     }
 
-    // Cities & Prayer Times
     function openCityModal() { document.getElementById("cityModal").classList.add("open"); document.getElementById("citySearch").value = ""; filterCities(); }
     function closeCityModal() { document.getElementById("cityModal").classList.remove("open"); }
     function filterCities() {
@@ -1121,8 +1153,7 @@
       ).map(c => `<button class="list-opt ${c[0] === selectedPlate ? 'active' : ''}" onclick="selectCity(${c[0]}); closeCityModal();"><span>${String(c[0]).padStart(2,'0')} - ${c[1]}</span></button>`).join("");
     }
     function selectCity(plate) {
-      selectedPlate = plate;
-      localStorage.setItem("ezan_plate", plate);
+      selectedPlate = plate; localStorage.setItem("ezan_plate", plate);
       const c = CITIES.find(x => x[0] === plate);
       document.getElementById("headerCityName").textContent = c[1];
       document.getElementById("cityLabel").textContent = `${c[1]} için sıradaki vakit`;
@@ -1130,12 +1161,10 @@
       loadPrayerTimes(c);
     }
     function computeOfflineTimings(lat, lng) {
-      const now = new Date();
-      const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      const now = new Date(), doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
       const B = (2 * Math.PI / 365) * (doy - 81);
       const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-      const decl = 23.45 * Math.sin(B) * Math.PI / 180;
-      const latR = lat * Math.PI / 180;
+      const decl = 23.45 * Math.sin(B) * Math.PI / 180, latR = lat * Math.PI / 180;
       const solarNoon = 12 + (45 - lng) / 15 - eot / 60;
       const ha = alt => Math.acos(Math.max(-1, Math.min(1, (Math.sin(alt*Math.PI/180) - Math.sin(latR)*Math.sin(decl)) / (Math.cos(latR)*Math.cos(decl))))) * 180 / Math.PI / 15;
       const fmt = h => { h = ((h % 24) + 24) % 24; return `${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor((h-Math.floor(h))*60)).padStart(2,'0')}`; };
@@ -1158,10 +1187,7 @@
         const data = await res.json();
         if (data?.data?.timings) {
           const t = data.data.timings;
-          currentTimings = {
-            Fajr: t.Fajr.slice(0,5), Sunrise: t.Sunrise.slice(0,5), Dhuhr: t.Dhuhr.slice(0,5),
-            Asr: t.Asr.slice(0,5), Maghrib: t.Maghrib.slice(0,5), Isha: t.Isha.slice(0,5)
-          };
+          currentTimings = { Fajr: t.Fajr.slice(0,5), Sunrise: t.Sunrise.slice(0,5), Dhuhr: t.Dhuhr.slice(0,5), Asr: t.Asr.slice(0,5), Maghrib: t.Maghrib.slice(0,5), Isha: t.Isha.slice(0,5) };
           localStorage.setItem(cacheKey, JSON.stringify(currentTimings));
           document.getElementById("sourceBadge").textContent = "Diyanet Canlı";
           renderPrayerList(); syncWidget(name); scheduleAllNativeAlarms(); scheduleCumaIfNeeded();
@@ -1170,10 +1196,7 @@
     }
     function syncWidget(cityName) {
       if (!CumaSilent || !CumaSilent.updateWidget || !currentTimings) return;
-      CumaSilent.updateWidget({
-        city: cityName, fajr: currentTimings.Fajr, sunrise: currentTimings.Sunrise,
-        dhuhr: currentTimings.Dhuhr, asr: currentTimings.Asr, maghrib: currentTimings.Maghrib, isha: currentTimings.Isha
-      }).catch(()=>{});
+      CumaSilent.updateWidget({ city: cityName, fajr: currentTimings.Fajr, sunrise: currentTimings.Sunrise, dhuhr: currentTimings.Dhuhr, asr: currentTimings.Asr, maghrib: currentTimings.Maghrib, isha: currentTimings.Isha }).catch(()=>{});
     }
     function getPrayerLabel(p) { return (new Date().getDay() === 5 && p.key === "Dhuhr") ? "Cuma" : p.label; }
     function renderPrayerList() {
@@ -1208,7 +1231,6 @@
       checkWebAlerts(next, diffSec);
     }
 
-    // Alerts UI
     function renderPerPrayerAlerts() {
       document.getElementById("perPrayerAlerts").innerHTML = PRAYER_META.map(p => {
         const prefs = alertPrefs[p.key] || { 0: false, 15: false, 30: false, 45: false };
@@ -1230,8 +1252,7 @@
       if (!alertPrefs[key]) alertPrefs[key] = { 0: false, 15: false, 30: false, 45: false };
       alertPrefs[key][min] = !alertPrefs[key][min];
       localStorage.setItem("ezan_per_prayer_alerts", JSON.stringify(alertPrefs));
-      renderPerPrayerAlerts();
-      scheduleAllNativeAlarms();
+      renderPerPrayerAlerts(); scheduleAllNativeAlarms();
     }
     function checkWebAlerts(next, diffSec) {
       const prefs = alertPrefs[next.key];
@@ -1248,11 +1269,7 @@
       });
     }
 
-    // Cuma Silent
-    async function requestDndPermission() {
-      if (CumaSilent) await CumaSilent.requestPermission();
-      else showToast("APK sürümünde çalışır.");
-    }
+    async function requestDndPermission() { if (CumaSilent) await CumaSilent.requestPermission(); else showToast("APK sürümünde çalışır."); }
     async function toggleCumaSilent() {
       cumaSilentEnabled = document.getElementById("cumaSilentToggle").checked;
       localStorage.setItem("ezan_cuma_silent", cumaSilentEnabled ? "1" : "0");
@@ -1262,32 +1279,23 @@
           if (!p.granted) showToast("Lütfen önce 'Rahatsız Etmeyin İzni Ver' butonuna basın.");
           else { await scheduleCumaIfNeeded(); showToast("Cuma otomatik sessiz (45 dk) aktif!"); }
         }
-      } else if (CumaSilent) {
-        await CumaSilent.cancelCumaSilent();
-        showToast("Cuma otomatik sessiz kapatıldı.");
-      }
+      } else if (CumaSilent) { await CumaSilent.cancelCumaSilent(); showToast("Cuma otomatik sessiz kapatıldı."); }
     }
     async function scheduleCumaIfNeeded() {
       if (!cumaSilentEnabled || !CumaSilent || !currentTimings) return;
-      const now = new Date();
-      const [hh, mm] = currentTimings.Dhuhr.split(":").map(Number);
+      const now = new Date(), [hh, mm] = currentTimings.Dhuhr.split(":").map(Number);
       let daysUntilFri = (5 - now.getDay() + 7) % 7;
       let start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilFri, hh, mm, 0);
       if (start <= now) start = new Date(start.getTime() + 7 * 86400000);
-      const end = new Date(start.getTime() + 45 * 60000);
-      try { await CumaSilent.scheduleCumaSilent({ startMs: start.getTime(), endMs: end.getTime() }); } catch(e) {}
+      try { await CumaSilent.scheduleCumaSilent({ startMs: start.getTime(), endMs: start.getTime() + 45 * 60000 }); } catch(e) {}
     }
 
-    // QIBLA
     function updateQiblaMath(lat, lng, label) {
       const kLat = 21.4225 * Math.PI / 180, kLng = 39.8262 * Math.PI / 180;
-      const uLat = lat * Math.PI / 180, uLng = lng * Math.PI / 180;
-      const dLng = kLng - uLng;
-      let brng = Math.atan2(Math.sin(dLng), Math.cos(uLat)*Math.tan(kLat) - Math.sin(uLat)*Math.cos(dLng)) * 180 / Math.PI;
-      qiblaBearing = (brng + 360) % 360;
-      const R = 6371;
+      const uLat = lat * Math.PI / 180, uLng = lng * Math.PI / 180, dLng = kLng - uLng;
+      qiblaBearing = (Math.atan2(Math.sin(dLng), Math.cos(uLat)*Math.tan(kLat) - Math.sin(uLat)*Math.cos(dLng)) * 180 / Math.PI + 360) % 360;
       const a = Math.sin((kLat - uLat)/2)**2 + Math.cos(uLat)*Math.cos(kLat)*Math.sin(dLng/2)**2;
-      const dist = Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      const dist = Math.round(2 * 6371 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
       document.getElementById("qiblaAngleText").textContent = `${Math.round(qiblaBearing)}°`;
       document.getElementById("qiblaDistText").textContent = `${dist} km`;
       document.getElementById("gpsSourceText").textContent = label;
@@ -1297,10 +1305,8 @@
     }
     function renderQiblaMap(lat, lng) {
       if (typeof L === "undefined") return;
-      if (!leafletMap) {
-        leafletMap = L.map("qiblaMap").setView([lat, lng], 16);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
-      } else leafletMap.setView([lat, lng], 16);
+      if (!leafletMap) { leafletMap = L.map("qiblaMap").setView([lat, lng], 16); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap); }
+      else leafletMap.setView([lat, lng], 16);
       if (mapLine) leafletMap.removeLayer(mapLine);
       if (mapMarker) leafletMap.removeLayer(mapMarker);
       mapMarker = L.circleMarker([lat, lng], { radius: 8, color: "#10b981", fillColor: "#10b981", fillOpacity: 1 }).addTo(leafletMap);
@@ -1378,7 +1384,7 @@
     }
     function stopCamera() { if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; } }
 
-    // KUR'AN-I KERIM (SINGLE-SCREEN BINARY-SEARCH FIT + RTL SWIPE + 3 THEMES)
+    // KUR'AN-I KERIM: ICINDEKILER + MUSHAF + FULL SCREEN + BOOKMARK + AUDIO TAKIP
     function applyQuranTheme() {
       const frame = document.getElementById("mushafFrame");
       QURAN_THEMES.forEach(t => frame.classList.remove(t));
@@ -1390,14 +1396,65 @@
       applyQuranTheme();
       showToast("🎨 " + QURAN_THEME_NAMES[quranThemeIdx]);
     }
+    function applyQuranFont() {
+      const el = document.getElementById("mushafArabic");
+      QURAN_FONTS.forEach(f => el.classList.remove(f));
+      el.classList.add(QURAN_FONTS[quranFontIdx]);
+      setTimeout(fitMushafText, 60);
+    }
+    function cycleQuranFont() {
+      quranFontIdx = (quranFontIdx + 1) % QURAN_FONTS.length;
+      localStorage.setItem("ezan_quran_font", quranFontIdx);
+      applyQuranFont();
+      showToast("✒️ " + QURAN_FONT_NAMES[quranFontIdx]);
+    }
+
+    function toggleQuranFullscreen() {
+      document.body.classList.toggle("quran-fullscreen");
+      setTimeout(fitMushafText, 80);
+    }
+
+    function updateBookmarkUI() {
+      document.getElementById("bookmarkText").textContent = `${quranBookmark.surah} • Sayfa ${quranBookmark.page}`;
+    }
+    function saveExplicitBookmark() {
+      const sName = document.getElementById("mushafSurahName").textContent || "Kur'an-ı Kerim";
+      quranBookmark = { page: quranPage, surah: sName };
+      localStorage.setItem("ezan_quran_bookmark", JSON.stringify(quranBookmark));
+      updateBookmarkUI();
+      showToast(`🔖 Kaldığınız yer kaydedildi: ${sName}, Sayfa ${quranPage}`);
+    }
+    function goToBookmark() {
+      openQuranAtPage(quranBookmark.page || quranPage);
+    }
 
     function setLibrarySub(sub) {
+      if (sub !== "kuran") {
+        document.body.classList.remove("quran-fullscreen");
+        stopQuranAudio();
+      }
+      document.getElementById("subTocBtn").classList.toggle("active", sub === "toc");
       document.getElementById("subKuranBtn").classList.toggle("active", sub === "kuran");
       document.getElementById("subPdfBtn").classList.toggle("active", sub === "pdf");
+      document.getElementById("tocSubView").style.display = sub === "toc" ? "flex" : "none";
       document.getElementById("kuranSubView").style.display = sub === "kuran" ? "flex" : "none";
       document.getElementById("pdfSubView").style.display = sub === "pdf" ? "block" : "none";
+      if (sub === "toc") { updateBookmarkUI(); filterSurahs("tocSurahList", "tocSearch"); }
       if (sub === "kuran") loadQuranPage(quranPage);
-      else refreshDownloadedPdfs();
+      if (sub === "pdf") refreshDownloadedPdfs();
+    }
+
+    function openQuranAtPage(page) {
+      quranPage = Math.max(1, Math.min(604, page));
+      quranZoomStep = 0;
+      localStorage.setItem("ezan_quran_page", quranPage);
+      setLibrarySub("kuran");
+    }
+
+    function jumpFromToc() {
+      const p = Number(document.getElementById("tocPageJump").value);
+      if (p >= 1 && p <= 604) openQuranAtPage(p);
+      else showToast("Lütfen 1 ile 604 arasında bir sayfa girin.");
     }
 
     function setQuranViewMode(mode) {
@@ -1409,13 +1466,16 @@
       if (mode === "ar") fitMushafText();
     }
 
-    function changeQuranPage(delta) {
+    function changeQuranPage(delta, autoPlayNext = false) {
       const next = Math.max(1, Math.min(604, quranPage + delta));
       if (next !== quranPage) {
+        if (!autoPlayNext) stopQuranAudio();
         quranPage = next;
-        quranZoomStep = 0; // Reset zoom on page turn so every new page fits 100% single screen!
+        quranZoomStep = 0;
         localStorage.setItem("ezan_quran_page", quranPage);
-        loadQuranPage(quranPage);
+        loadQuranPage(quranPage, autoPlayNext);
+      } else if (autoPlayNext) {
+        stopQuranAudio();
       }
     }
 
@@ -1425,74 +1485,58 @@
       else document.getElementById("mushafMeal").style.fontSize = `${13.5 + quranZoomStep * 1.5}px`;
     }
 
-    // Exact binary-search font fitter so every Mushaf page fits 100% inside single screen without scroll
     function fitMushafText() {
       const frame = document.getElementById("mushafFrame");
       const body = document.getElementById("mushafArabic");
       if (!frame || !body || quranViewMode !== "ar") return;
-      if (window.innerWidth > window.innerHeight) {
-        frame.classList.add("scrollable");
-        return;
-      }
+      if (window.innerWidth > window.innerHeight) { frame.classList.add("scrollable"); return; }
       if (quranZoomStep > 0) {
         frame.classList.add("scrollable");
         const base = Number(body.dataset.fitSize || 18);
         body.style.fontSize = `${base + quranZoomStep * 2.5}px`;
-        body.style.lineHeight = "1.75";
+        body.style.lineHeight = "1.9";
         return;
       }
-
       frame.classList.remove("scrollable");
       const availH = body.clientHeight;
       if (availH < 100) return;
 
       let low = 10, high = 34, best = 14;
-      body.style.lineHeight = "1.62";
+      body.style.lineHeight = quranFontIdx === 0 ? "1.82" : "1.65";
       for (let i = 0; i < 12; i++) {
         const mid = (low + high) / 2;
         body.style.fontSize = mid + "px";
-        if (body.scrollHeight <= availH) {
-          best = mid;
-          low = mid;
-        } else {
-          high = mid;
-        }
+        if (body.scrollHeight <= availH) { best = mid; low = mid; }
+        else { high = mid; }
       }
       body.dataset.fitSize = best.toFixed(1);
-      const finalSize = quranZoomStep < 0 ? Math.max(10, best + quranZoomStep * 1.5) : best;
-      body.style.fontSize = finalSize.toFixed(1) + "px";
+      body.style.fontSize = (quranZoomStep < 0 ? Math.max(10, best + quranZoomStep * 1.5) : best).toFixed(1) + "px";
     }
 
-    // RTL Touch Swipe on Mushaf Frame (Swipe Right = Next Page +1, Swipe Left = Prev Page -1)
     let touchStartX = 0;
-    document.getElementById("mushafFrame").addEventListener("touchstart", e => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
+    document.getElementById("mushafFrame").addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
     document.getElementById("mushafFrame").addEventListener("touchend", e => {
       const dx = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(dx) > 55) {
-        if (dx > 0) changeQuranPage(1);  // Swiping right turns page forward (RTL Mushaf)
-        else changeQuranPage(-1);        // Swiping left goes back
-      }
+      if (Math.abs(dx) > 55) { if (dx > 0) changeQuranPage(1); else changeQuranPage(-1); }
     }, { passive: true });
 
-    window.addEventListener("resize", () => {
-      if (document.getElementById("tab-kuran").classList.contains("active")) setTimeout(fitMushafText, 120);
-    });
+    window.addEventListener("resize", () => { if (document.getElementById("tab-kuran").classList.contains("active")) setTimeout(fitMushafText, 120); });
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (document.getElementById("tab-kuran").classList.contains("active")) fitMushafText();
-      });
+      document.fonts.ready.then(() => { if (document.getElementById("tab-kuran").classList.contains("active")) fitMushafText(); });
     }
 
-    async function loadQuranPage(page) {
-      document.getElementById("pageIndicatorBtn").textContent = `S. ${page}`;
+    async function loadQuranPage(page, autoPlayAfterLoad = false) {
+      document.getElementById("pageIndicatorBtn").textContent = `📑 S.${page}`;
       const arEl = document.getElementById("mushafArabic");
       const mealEl = document.getElementById("mushafMeal");
-      const cacheKey = `quran_page_v5_${page}`;
+      const cacheKey = `quran_page_v6_${page}`;
       const cached = localStorage.getItem(cacheKey);
-      if (cached) { renderQuranPageData(JSON.parse(cached), page); return; }
-
+      if (cached) {
+        currentPageData = JSON.parse(cached);
+        renderQuranPageData(currentPageData, page);
+        if (autoPlayAfterLoad) playAyahAtIndex(0);
+        return;
+      }
       arEl.textContent = "Sayfa yükleniyor...";
       mealEl.textContent = "Meal yükleniyor...";
       try {
@@ -1501,12 +1545,13 @@
           fetch(`https://api.alquran.cloud/v1/page/${page}/tr.diyanet`).then(r => r.json())
         ]);
         if (arRes?.data?.ayahs && trRes?.data?.ayahs) {
-          const payload = {
-            ar: arRes.data.ayahs.map(a => ({ n: a.numberInSurah, t: a.text, s: a.surah.number, sn: a.surah.englishName, j: a.juz })),
-            tr: trRes.data.ayahs.map(a => ({ n: a.numberInSurah, t: a.text, s: a.surah.number }))
+          currentPageData = {
+            ar: arRes.data.ayahs.map(a => ({ g: a.number, n: a.numberInSurah, t: a.text, s: a.surah.number, sn: a.surah.englishName, j: a.juz })),
+            tr: trRes.data.ayahs.map(a => ({ g: a.number, n: a.numberInSurah, t: a.text, s: a.surah.number }))
           };
-          try { localStorage.setItem(cacheKey, JSON.stringify(payload)); } catch(e) {}
-          renderQuranPageData(payload, page);
+          try { localStorage.setItem(cacheKey, JSON.stringify(currentPageData)); } catch(e) {}
+          renderQuranPageData(currentPageData, page);
+          if (autoPlayAfterLoad) playAyahAtIndex(0);
         }
       } catch(e) {
         arEl.textContent = "Sayfa yüklenemedi. İnternet bağlantınızı kontrol edin.";
@@ -1516,72 +1561,144 @@
     function renderQuranPageData(data, page) {
       const first = data.ar[0];
       const surahObj = SURAHS.find(x => x[0] === first.s);
-      document.getElementById("mushafSurahName").textContent = surahObj ? `${surahObj[1]} Suresi` : first.sn;
-      document.getElementById("mushafJuzInfo").textContent = `Cüz ${first.j} • Sayfa ${page} / 604`;
+      const sLabel = surahObj ? `${surahObj[1]} Suresi` : first.sn;
+      document.getElementById("mushafSurahName").textContent = sLabel;
+      document.getElementById("mushafJuzInfo").textContent = `Cüz ${first.j} • S. ${page}`;
 
-      let arHtml = "";
-      let lastSurah = -1;
-      data.ar.forEach(a => {
+      quranBookmark = { page, surah: sLabel };
+      localStorage.setItem("ezan_quran_bookmark", JSON.stringify(quranBookmark));
+
+      let arHtml = "", lastSurah = -1;
+      data.ar.forEach((a, idx) => {
         if (a.n === 1 && a.s !== lastSurah) {
           const sInfo = SURAHS.find(x => x[0] === a.s);
           arHtml += `<span class="surah-banner">﷽ ${sInfo ? sInfo[1] + ' Suresi' : ''}</span>`;
         }
         lastSurah = a.s;
-        arHtml += `${a.t} <span class="ayah-num">﴿${a.n}﴾</span> `;
+        arHtml += `<span class="ayah-span" id="ar-ayah-${idx}" onclick="onAyahClick(${idx})">${a.t} <span class="ayah-num">﴿${a.n}﴾</span></span> `;
       });
       document.getElementById("mushafArabic").innerHTML = arHtml;
 
-      let mealHtml = "";
-      let lastMealSurah = -1;
-      data.tr.forEach(a => {
+      let mealHtml = "", lastMealSurah = -1;
+      data.tr.forEach((a, idx) => {
         if (a.s !== lastMealSurah) {
           const sInfo = SURAHS.find(x => x[0] === a.s);
           mealHtml += `<div style="color:var(--gold);font-weight:800;margin:6px 0 3px;">${sInfo ? sInfo[1] + ' Suresi' : ''}</div>`;
           lastMealSurah = a.s;
         }
-        mealHtml += `<div class="meal-ayah"><b>${a.n}.</b> ${a.t}</div>`;
+        mealHtml += `<div class="meal-ayah" id="tr-ayah-${idx}" onclick="onAyahClick(${idx})"><b>${a.n}.</b> ${a.t}</div>`;
       });
       document.getElementById("mushafMeal").innerHTML = mealHtml;
       requestAnimationFrame(() => setTimeout(fitMushafText, 40));
+    }
+
+    function toggleAudioBar() {
+      const bar = document.getElementById("audioBar");
+      bar.classList.toggle("open");
+      document.getElementById("audioToggleBtn").classList.toggle("active", bar.classList.contains("open"));
+      setTimeout(fitMushafText, 60);
+    }
+    function toggleReciter() {
+      reciterIdx = (reciterIdx + 1) % RECITERS.length;
+      localStorage.setItem("ezan_reciter_idx", reciterIdx);
+      document.getElementById("reciterBtn").textContent = RECITERS[reciterIdx].name;
+      if (audioPlaying) playAyahAtIndex(audioAyahIdx);
+    }
+    function onAyahClick(idx) {
+      if (document.getElementById("audioBar").classList.contains("open") || audioPlaying) {
+        playAyahAtIndex(idx);
+      }
+    }
+    function toggleAudioPlay() {
+      if (audioPlaying) {
+        qAudio.pause();
+        audioPlaying = false;
+        document.getElementById("audioPlayBtn").textContent = "▶️ Devam";
+        document.getElementById("fsAudioBtn").textContent = "▶️";
+        document.getElementById("audioStatusText").textContent = "Duraklatıldı";
+      } else {
+        if (qAudio.src && qAudio.currentTime > 0 && !qAudio.ended) {
+          qAudio.play().catch(()=>{});
+          audioPlaying = true;
+          document.getElementById("audioPlayBtn").textContent = "⏸️ Duraklat";
+          document.getElementById("fsAudioBtn").textContent = "⏸️";
+        } else {
+          playAyahAtIndex(audioAyahIdx || 0);
+        }
+      }
+    }
+    function playAyahAtIndex(idx) {
+      if (!currentPageData || !currentPageData.ar || !currentPageData.ar[idx]) {
+        changeQuranPage(1, true);
+        return;
+      }
+      audioAyahIdx = idx;
+      const ayah = currentPageData.ar[idx];
+      const reciter = RECITERS[reciterIdx].id;
+      const url = `https://cdn.islamic.network/quran/audio/128/${reciter}/${ayah.g}.mp3`;
+
+      document.querySelectorAll(".ayah-span.playing, .meal-ayah.playing").forEach(el => el.classList.remove("playing"));
+      const arSpan = document.getElementById(`ar-ayah-${idx}`);
+      const trDiv = document.getElementById(`tr-ayah-${idx}`);
+      if (arSpan) arSpan.classList.add("playing");
+      if (trDiv) { trDiv.classList.add("playing"); trDiv.scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+      qAudio.src = url;
+      qAudio.play().then(() => {
+        audioPlaying = true;
+        document.getElementById("audioPlayBtn").textContent = "⏸️ Duraklat";
+        document.getElementById("fsAudioBtn").textContent = "⏸️";
+        document.getElementById("audioStatusText").textContent = `Ayet ${ayah.n} okunuyor...`;
+      }).catch(() => {
+        showToast("Ses çalınamadı. İnternet bağlantınızı kontrol edin.");
+      });
+    }
+    qAudio.addEventListener("ended", () => {
+      if (audioPlaying) playAyahAtIndex(audioAyahIdx + 1);
+    });
+    function stopQuranAudio() {
+      qAudio.pause();
+      qAudio.currentTime = 0;
+      audioPlaying = false;
+      audioAyahIdx = 0;
+      document.querySelectorAll(".ayah-span.playing, .meal-ayah.playing").forEach(el => el.classList.remove("playing"));
+      document.getElementById("audioPlayBtn").textContent = "▶️ Başlat";
+      document.getElementById("fsAudioBtn").textContent = "▶️";
+      document.getElementById("audioStatusText").textContent = "Takipli Dinle";
     }
 
     function openSurahModal() {
       document.getElementById("surahModal").classList.add("open");
       document.getElementById("jumpPageInput").value = quranPage;
       document.getElementById("surahSearch").value = "";
-      filterSurahs();
+      filterSurahs("surahListScroll", "surahSearch");
     }
     function closeSurahModal() { document.getElementById("surahModal").classList.remove("open"); }
     function jumpToPageInput() {
       const p = Number(document.getElementById("jumpPageInput").value);
-      if (p >= 1 && p <= 604) {
-        quranPage = p; quranZoomStep = 0;
-        localStorage.setItem("ezan_quran_page", quranPage);
-        loadQuranPage(quranPage); closeSurahModal();
-      }
+      if (p >= 1 && p <= 604) { closeSurahModal(); openQuranAtPage(p); }
     }
-    function filterSurahs() {
-      const q = document.getElementById("surahSearch").value.toLocaleLowerCase("tr-TR").trim();
-      document.getElementById("surahListScroll").innerHTML = SURAHS.filter(s =>
+    function filterSurahs(listId, inputId) {
+      const q = (document.getElementById(inputId)?.value || "").toLocaleLowerCase("tr-TR").trim();
+      document.getElementById(listId).innerHTML = SURAHS.filter(s =>
         s[1].toLocaleLowerCase("tr-TR").includes(q) || String(s[0]).includes(q)
       ).map(s => `
-        <button class="list-opt" onclick="quranPage=${s[2]}; quranZoomStep=0; localStorage.setItem('ezan_quran_page',${s[2]}); loadQuranPage(${s[2]}); closeSurahModal();">
-          <span>${s[0]}. ${s[1]} Suresi</span><span class="esma-badge">S. ${s[2]}</span>
+        <button class="list-opt" onclick="closeSurahModal(); openQuranAtPage(${s[2]});">
+          <div>
+            <div style="font-weight:800;">${s[0]}. ${s[1]} Suresi</div>
+            <div style="font-size:10.5px;color:var(--muted);">${s[3]} Ayet</div>
+          </div>
+          <span class="esma-badge">Sayfa ${s[2]}</span>
         </button>
       `).join("");
     }
 
-    // PDF LIBRARY (TRUE OFFLINE DOWNLOAD + GREEN HIGHLIGHT)
     async function refreshDownloadedPdfs() {
       if (PdfManager) {
-        try {
-          const res = await PdfManager.listDownloaded();
-          downloadedPdfIds = new Set(res.ids || []);
-        } catch(e) {}
+        try { const res = await PdfManager.listDownloaded(); downloadedPdfIds = new Set(res.ids || []); } catch(e) {}
       }
       renderPdfLibrary();
     }
-
     function renderPdfLibrary() {
       const all = [...DEFAULT_PDFS, ...customPdfs];
       const cats = [...new Set(all.map(x => x.cat || "Eklediklerim"))];
@@ -1590,10 +1707,8 @@
         html += `<div class="pdf-cat">📂 ${cat}</div>`;
         all.filter(x => (x.cat || "Eklediklerim") === cat).forEach(book => {
           const safeId = book.id || ("custom_" + btoa(book.title).replace(/[^a-zA-Z0-9]/g, "").slice(0, 12));
-          const isDl = downloadedPdfIds.has(safeId);
-          const isBusy = downloadingPdfIds.has(safeId);
+          const isDl = downloadedPdfIds.has(safeId), isBusy = downloadingPdfIds.has(safeId);
           const viewUrl = book.id ? `https://drive.google.com/file/d/${book.id}/view` : book.url;
-
           if (isDl) {
             html += `
               <div class="pdf-item downloaded">
@@ -1603,7 +1718,7 @@
                 </div>
                 <div class="pdf-actions">
                   <button class="pdf-btn dl" onclick="openOfflinePdf('${safeId}')">Oku</button>
-                  <button class="pdf-btn del" onclick="deleteOfflinePdf('${safeId}')" title="Cihazdan Sil">🗑️</button>
+                  <button class="pdf-btn del" onclick="deleteOfflinePdf('${safeId}')">🗑️</button>
                 </div>
               </div>
             `;
@@ -1624,59 +1739,41 @@
       });
       document.getElementById("pdfLibraryList").innerHTML = html;
     }
-
     async function downloadOfflinePdf(safeId, driveId, customUrl) {
-      if (!PdfManager) {
-        const dlUrl = driveId ? `https://drive.google.com/uc?export=download&id=${driveId}` : customUrl;
-        window.open(dlUrl, "_blank");
-        return;
-      }
-      downloadingPdfIds.add(safeId);
-      renderPdfLibrary();
-      showToast("⬇️ PDF cihaza indiriliyor, lütfen bekleyin...");
+      if (!PdfManager) { window.open(driveId ? `https://drive.google.com/uc?export=download&id=${driveId}` : customUrl, "_blank"); return; }
+      downloadingPdfIds.add(safeId); renderPdfLibrary();
+      showToast("⬇️ PDF indiriliyor, lütfen bekleyin...");
       try {
         await PdfManager.downloadPdf({ id: driveId || safeId, url: driveId ? "" : customUrl });
         downloadedPdfIds.add(driveId || safeId);
         showToast("✅ İndirildi! Artık internet olmadan da okuyabilirsiniz.");
       } catch (err) {
-        showToast("❌ İndirilemedi: " + (err.message || "Bağlantı hatası"));
+        showToast("❌ " + (err.message || "İndirilemedi"));
       } finally {
-        downloadingPdfIds.delete(safeId);
-        renderPdfLibrary();
+        downloadingPdfIds.delete(safeId); renderPdfLibrary();
       }
     }
-
     async function openOfflinePdf(id) {
-      if (!PdfManager) return showToast("Çevrimdışı PDF açma APK sürümünde çalışır.");
-      try {
-        await PdfManager.openPdf({ id });
-      } catch (err) {
-        showToast("❌ PDF açılamadı: " + (err.message || ""));
-      }
+      if (!PdfManager) return showToast("APK sürümünde çalışır.");
+      try { await PdfManager.openPdf({ id }); }
+      catch (err) { showToast("❌ " + (err.message || "PDF açılamadı")); }
     }
-
     async function deleteOfflinePdf(id) {
       if (!PdfManager) return;
       await PdfManager.deletePdf({ id });
-      downloadedPdfIds.delete(id);
-      renderPdfLibrary();
+      downloadedPdfIds.delete(id); renderPdfLibrary();
       showToast("Kitap cihazdan silindi.");
     }
-
     function addCustomPdf() {
-      const title = document.getElementById("newPdfTitle").value.trim();
-      const url = document.getElementById("newPdfUrl").value.trim();
+      const title = document.getElementById("newPdfTitle").value.trim(), url = document.getElementById("newPdfUrl").value.trim();
       if (!title || !url) return showToast("Lütfen kitap adı ve Drive linkini girin.");
       const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
       customPdfs.push(m ? { cat: "Eklediklerim", title, id: m[1] } : { cat: "Eklediklerim", title, url });
       localStorage.setItem("ezan_custom_pdfs", JSON.stringify(customPdfs));
-      document.getElementById("newPdfTitle").value = "";
-      document.getElementById("newPdfUrl").value = "";
-      renderPdfLibrary();
-      showToast("Kitap kütüphanenize eklendi!");
+      document.getElementById("newPdfTitle").value = ""; document.getElementById("newPdfUrl").value = "";
+      renderPdfLibrary(); showToast("Kitap kütüphanenize eklendi!");
     }
 
-    // ZIKIR
     function saveZikirState() { localStorage.setItem("ezan_zikir_state", JSON.stringify(zikirState)); renderZikirUI(); }
     function renderZikirUI() {
       document.getElementById("zikirAr").textContent = zikirState.ar || "";
@@ -1698,10 +1795,8 @@
     function resetZikir() { zikirState.count = 0; saveZikirState(); }
     function enableCustomZikir() {
       zikirState = { tr: "Serbest Zikir", ar: "", meaning: "Kendi zikrinizi yukarıya yazın", target: 0, count: 0, custom: true };
-      document.getElementById("customZikirInput").value = "";
-      document.getElementById("customZikirTarget").value = "";
-      saveZikirState();
-      setTimeout(() => document.getElementById("customZikirInput").focus(), 50);
+      document.getElementById("customZikirInput").value = ""; document.getElementById("customZikirTarget").value = "";
+      saveZikirState(); setTimeout(() => document.getElementById("customZikirInput").focus(), 50);
     }
     function applyCustomZikir() {
       zikirState.tr = document.getElementById("customZikirInput").value.trim() || "Serbest Zikir";
@@ -1717,7 +1812,7 @@
         .map(({ e, idx }) => `
           <button class="list-opt" onclick="selectEsma(${idx})">
             <div><div style="font-weight:800;">${idx + 1}. ${e[0]}</div><div style="font-size:11px;color:var(--muted);">${e[2]}</div></div>
-            <div style="text-align:right;"><div class="arabic-nesih" style="font-size:17px;line-height:1.2;color:#fef3c7;">${e[1]}</div><span class="esma-badge">${e[3]}</span></div>
+            <div style="text-align:right;"><div class="arabic-nesih font-amiri" style="font-size:17px;line-height:1.2;color:#fef3c7;">${e[1]}</div><span class="esma-badge">${e[3]}</span></div>
           </button>
         `).join("");
     }
@@ -1727,7 +1822,6 @@
       saveZikirState(); closeEsmaModal();
     }
 
-    // Settings
     function setSettingsSub(sub) {
       document.getElementById("subAlertBtn").classList.toggle("active", sub === "alerts");
       document.getElementById("subGenBtn").classList.toggle("active", sub === "general");
@@ -1740,38 +1834,34 @@
       localStorage.setItem("ezan_amoled", on ? "1" : "0");
     }
     function saveCalOffset(val) {
-      calOffset = Number(val);
-      localStorage.setItem("ezan_cal_offset", calOffset);
+      calOffset = Number(val); localStorage.setItem("ezan_cal_offset", calOffset);
       document.getElementById("calValText").textContent = `${calOffset}°`;
     }
 
     function switchTab(tab, btn) {
+      document.body.classList.remove("quran-fullscreen");
+      if (tab !== "kuran") stopQuranAudio();
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       if (tab === "kible" && !sensorActive) startSensors();
-      if (tab !== "kible") {
-        stopCamera();
-        if (NativeCompass) NativeCompass.stop().catch(()=>{});
-        sensorActive = false;
-      }
+      if (tab !== "kible") { stopCamera(); if (NativeCompass) NativeCompass.stop().catch(()=>{}); sensorActive = false; }
       if (tab === "kuran") {
-        loadQuranPage(quranPage);
+        updateBookmarkUI();
+        filterSurahs("tocSurahList", "tocSearch");
         refreshDownloadedPdfs();
       }
     }
 
-    // INIT
-    if (localStorage.getItem("ezan_amoled") === "1") {
-      document.body.classList.add("amoled");
-      document.getElementById("amoledToggle").checked = true;
-    }
+    if (localStorage.getItem("ezan_amoled") === "1") { document.body.classList.add("amoled"); document.getElementById("amoledToggle").checked = true; }
     document.getElementById("cumaSilentToggle").checked = cumaSilentEnabled;
     document.getElementById("calOffset").value = calOffset;
     document.getElementById("calValText").textContent = `${calOffset}°`;
+    document.getElementById("reciterBtn").textContent = RECITERS[reciterIdx].name;
     applyQuranTheme();
-
+    applyQuranFont();
+    updateBookmarkUI();
     renderDatesAndQuote();
     renderZikirUI();
     renderPerPrayerAlerts();

@@ -1,7 +1,7 @@
 {
   "name": "ezan-vakti-apk",
-  "version": "5.0.0",
-  "description": "Turkiye 81 Il Namaz Vakitleri, AlarmClock Bildirimler, Donanim Kible, Diyanet Mushaf ve Cevrimdisi PDF Kitapligi",
+  "version": "6.0.0",
+  "description": "Turkiye 81 Il Namaz Vakitleri, AlarmClock Bildirim, Donanim Kible, Sesli Takipli Kuran Mushaf ve Cevrimdisi PDF Kitapligi",
   "dependencies": {
     "@capacitor/android": "^6.1.0",
     "@capacitor/core": "^6.1.0"

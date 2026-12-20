@@ -1,7 +1,10 @@
 package com.ezanvakti.turkiye;
 
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 
 import androidx.core.content.FileProvider;
@@ -14,10 +17,12 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -27,7 +32,9 @@ public class PdfManagerPlugin extends Plugin {
     private final ExecutorService executor = Executors.newCachedThreadPool();
 
     private File getBooksDir() {
-        File dir = new File(getContext().getFilesDir(), "pdf_books");
+        File ext = getContext().getExternalFilesDir(null);
+        File base = (ext != null) ? ext : getContext().getFilesDir();
+        File dir = new File(base, "pdf_books");
         if (!dir.exists()) dir.mkdirs();
         return dir;
     }
@@ -37,13 +44,24 @@ public class PdfManagerPlugin extends Plugin {
         return new File(getBooksDir(), safe + ".pdf");
     }
 
+    private boolean isValidPdf(File f) {
+        if (!f.exists() || f.length() < 1024) return false;
+        try (FileInputStream fis = new FileInputStream(f)) {
+            byte[] hdr = new byte[4];
+            if (fis.read(hdr) == 4) {
+                return hdr[0] == '%' && hdr[1] == 'P' && hdr[2] == 'D' && hdr[3] == 'F';
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
     @PluginMethod
     public void listDownloaded(PluginCall call) {
         File[] files = getBooksDir().listFiles();
         JSArray arr = new JSArray();
         if (files != null) {
             for (File f : files) {
-                if (f.isFile() && f.getName().endsWith(".pdf") && f.length() > 1024) {
+                if (f.isFile() && f.getName().endsWith(".pdf") && isValidPdf(f)) {
                     String name = f.getName();
                     arr.put(name.substring(0, name.length() - 4));
                 }
@@ -71,14 +89,13 @@ public class PdfManagerPlugin extends Plugin {
             File tmpFile = new File(getBooksDir(), outFile.getName() + ".tmp");
             try {
                 boolean ok = fetchUrlToFile(targetUrl, tmpFile, 0);
-                if (!ok) {
-                    // Fallback URL format
+                if (!ok || !isValidPdf(tmpFile)) {
                     String fallback = "https://drive.google.com/uc?export=download&confirm=t&id=" + id;
                     ok = fetchUrlToFile(fallback, tmpFile, 0);
                 }
-                if (!ok || tmpFile.length() < 1024) {
+                if (!ok || !isValidPdf(tmpFile)) {
                     if (tmpFile.exists()) tmpFile.delete();
-                    call.reject("PDF indirilemedi. İnternet veya paylaşım iznini kontrol edin.");
+                    call.reject("PDF indirilemedi. İnternet bağlantısını veya Drive paylaşım iznini kontrol edin.");
                     return;
                 }
                 if (outFile.exists()) outFile.delete();
@@ -96,12 +113,12 @@ public class PdfManagerPlugin extends Plugin {
     }
 
     private boolean fetchUrlToFile(String urlStr, File dest, int depth) throws Exception {
-        if (depth > 5) return false;
+        if (depth > 6) return false;
         HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
         conn.setInstanceFollowRedirects(false);
         conn.setConnectTimeout(15000);
-        conn.setReadTimeout(30000);
-        conn.setRequestProperty("User-Agent", "Mozilla/5.0");
+        conn.setReadTimeout(40000);
+        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36");
         int code = conn.getResponseCode();
         if (code == HttpURLConnection.HTTP_MOVED_TEMP || code == HttpURLConnection.HTTP_MOVED_PERM || code == 303 || code == 307 || code == 308) {
             String loc = conn.getHeaderField("Location");
@@ -110,11 +127,6 @@ public class PdfManagerPlugin extends Plugin {
             return fetchUrlToFile(loc, dest, depth + 1);
         }
         if (code != HttpURLConnection.HTTP_OK) {
-            conn.disconnect();
-            return false;
-        }
-        String ct = conn.getContentType();
-        if (ct != null && ct.toLowerCase().contains("text/html")) {
             conn.disconnect();
             return false;
         }
@@ -135,14 +147,31 @@ public class PdfManagerPlugin extends Plugin {
         String id = call.getString("id");
         if (id == null) { call.reject("id gerekli"); return; }
         File f = getBookFile(id);
-        if (!f.exists()) { call.reject("Dosya cihazda bulunamadı"); return; }
+        if (!isValidPdf(f)) {
+            call.reject("PDF dosyası cihazda bulunamadı veya eksik inmiş. Lütfen tekrar indirin.");
+            return;
+        }
         try {
             Context ctx = getContext();
             Uri uri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".pdfprovider", f);
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(uri, "application/pdf");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            ctx.startActivity(Intent.createChooser(intent, "PDF Aç"));
+
+            Intent viewIntent = new Intent(Intent.ACTION_VIEW);
+            viewIntent.setDataAndType(uri, "application/pdf");
+            viewIntent.setClipData(ClipData.newRawUri("PDF", uri));
+            viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+
+            // Explicitly grant URI read permission to ALL PDF viewer apps (Fixes WPS Office / MIUI / HyperOS!)
+            List<ResolveInfo> resInfoList = ctx.getPackageManager().queryIntentActivities(
+                viewIntent, PackageManager.MATCH_DEFAULT_ONLY
+            );
+            for (ResolveInfo resolveInfo : resInfoList) {
+                String pkgName = resolveInfo.activityInfo.packageName;
+                ctx.grantUriPermission(pkgName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            }
+
+            Intent chooser = Intent.createChooser(viewIntent, "PDF Okuyucu Seçin");
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(chooser);
             call.resolve();
         } catch (Exception e) {
             call.reject("PDF açılamadı: " + e.getMessage());
