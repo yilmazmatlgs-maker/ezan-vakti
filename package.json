@@ -1,13 +1,11 @@
 {
   "name": "ezan-vakti-apk",
-  "version": "1.0.0",
-  "description": "Turkiye 81 Il Namaz Vakitleri ve AR Kible Bulucu",
-  "scripts": {
-    "build:android": "npx cap sync android"
-  },
+  "version": "2.0.0",
+  "description": "Turkiye 81 Il Namaz Vakitleri, Kible (Pusula/AR/Harita) ve Cuma Sessiz Modu",
   "dependencies": {
     "@capacitor/android": "^6.1.0",
-    "@capacitor/core": "^6.1.0"
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/local-notifications": "^6.1.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.0"
